@@ -1,34 +1,43 @@
-import { useState } from 'react';
-import reactLogo from './assets/react.svg';
-import viteLogo from '/vite.svg';
+import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import Navbar from './components/Navbar';
+import Listings from './pages/Listings';
+import ListingView from './pages/ListingView';
+import HostedListings from './pages/HostedListings';
+import ListingForm from './pages/ListingForm';
+import BookingRequests from './pages/BookingRequests';
+import PublishListing from './pages/PublishListing';
+import Login from './pages/Login';
+import Register from './pages/Register';
 
-function App() {
-  const [count, setCount] = useState(0);
-  
-  return (
-    <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank" rel="noreferrer noopener">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank" rel="noreferrer noopener">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button id="counter" onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+function PrivateRoute({ children }) {
+  const { user } = useAuth();
+  return user ? children : <Navigate to="/login" replace />;
 }
 
-export default App
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Navbar />
+        <main id="main" tabIndex={-1}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/listings" replace />} />
+          <Route path="/listings" element={<Listings />} />
+          <Route path="/listing/:id" element={<ListingView />} />
+
+          <Route path="/host/listings" element={<PrivateRoute><HostedListings /></PrivateRoute>} />
+          <Route path="/host/create" element={<PrivateRoute><ListingForm mode="create" /></PrivateRoute>} />
+          <Route path="/host/edit/:id" element={<PrivateRoute><ListingForm mode="edit" /></PrivateRoute>} />
+          <Route path="/host/requests/:id" element={<PrivateRoute><BookingRequests /></PrivateRoute>} />
+          <Route path="/host/publish/:id" element={<PrivateRoute><PublishListing /></PrivateRoute>} />
+
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Routes>
+        </main>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
