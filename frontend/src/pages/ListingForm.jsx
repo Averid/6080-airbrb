@@ -82,3 +82,56 @@ export default function ListingForm({ mode }) {
     }
   }
 
+
+  async function onSave() {
+    setSaving(true);
+    setError('');
+    try {
+      if (mode === 'create') {
+        await api.createListing(form);
+      } else {
+        await api.updateListing(id, form);
+      }
+      navigate('/host/listings');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div style={{ padding: 16, display: 'grid', gap: 8, maxWidth: 640, margin: '0 auto' }}>
+      <h2>{mode === 'create' ? 'Create Listing' : 'Edit Listing'}</h2>
+      {error && <div role="alert" style={{ color: 'red' }}>{error}</div>}
+      <input placeholder="Title" value={form.title} onChange={(e) => update('title', e.target.value)} />
+      <input placeholder="Thumbnail URL" value={form.thumbnail} onChange={(e) => update('thumbnail', e.target.value)} />
+      <input placeholder="Type" value={form.type} onChange={(e) => update('type', e.target.value)} />
+      <input type="number" placeholder="Price per night" value={form.price} onChange={(e) => update('price', Number(e.target.value))} />
+      <input type="number" placeholder="Bathrooms" value={form.bathrooms} onChange={(e) => update('bathrooms', Number(e.target.value))} />
+      <input type="number" placeholder="Bedrooms" value={form.bedrooms} onChange={(e) => update('bedrooms', Number(e.target.value))} />
+      <input type="number" placeholder="Beds" value={form.beds} onChange={(e) => update('beds', Number(e.target.value))} />
+      <input placeholder="Amenities (comma separated)" value={form.amenities.join(', ')} onChange={(e) => update('amenities', e.target.value.split(',').map((t) => t.trim()).filter(Boolean))} />
+      <input placeholder="Images (comma separated URLs)" value={form.images.join(', ')} onChange={(e) => update('images', e.target.value.split(',').map((t) => t.trim()).filter(Boolean))} />
+
+      <fieldset style={{ border: '1px solid #eee' }}>
+        <legend>Address</legend>
+        <input placeholder="Street" value={form.address.street} onChange={(e) => update('address', { ...form.address, street: e.target.value })} />
+        <input placeholder="City" value={form.address.city} onChange={(e) => update('address', { ...form.address, city: e.target.value })} />
+        <input placeholder="State" value={form.address.state} onChange={(e) => update('address', { ...form.address, state: e.target.value })} />
+        <input placeholder="Postcode" value={form.address.postcode} onChange={(e) => update('address', { ...form.address, postcode: e.target.value })} />
+        <input placeholder="Country" value={form.address.country} onChange={(e) => update('address', { ...form.address, country: e.target.value })} />
+      </fieldset>
+
+      <div>
+        <label htmlFor="import-json">Optional: Import listing from JSON</label>
+        <input id="import-json" type="file" accept="application/json" onChange={onFileUpload} />
+      </div>
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button style={btn('primary')} onClick={onSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+        <button style={btn('base')} onClick={() => navigate('/host/listings')} type="button">Cancel</button>
+      </div>
+    </div>
+  );
+}
