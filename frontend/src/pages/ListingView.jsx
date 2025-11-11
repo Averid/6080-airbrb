@@ -60,3 +60,64 @@ export default function ListingView() {
       })
       .filter(Boolean);
   }, [listing]);
+  const startDateObj = startDate ? new Date(startDate) : null;
+  const endDateObj = endDate ? new Date(endDate) : null;
+  const startInRange = startDateObj
+    ? availabilityRanges.some((range) => startDateObj >= range.start && startDateObj <= range.end)
+    : false;
+  const endInRange = endDateObj
+    ? availabilityRanges.some((range) => endDateObj >= range.start && endDateObj <= range.end)
+    : false;
+  const matchingRange =
+    startDateObj && endDateObj
+      ? availabilityRanges.find((range) => startDateObj >= range.start && endDateObj <= range.end)
+      : null;
+  const rangeValid = Boolean(matchingRange) && endDateObj > startDateObj;
+
+  const validStyle = { backgroundColor: '#eafaf1', border: '1px solid #2ecc71' };
+  const invalidStyle = { backgroundColor: '#fdecea', border: '1px solid '#e74c3c' };
+  const fieldStyle = (touched, value, valid) => {
+    if (!touched || !value) return {};
+    return valid ? validStyle : invalidStyle;
+  };
+
+  async function makeBooking() {
+    setError('');
+    setMessage('');
+    setShowModal(false);
+    try {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        throw new Error('Please select valid start and end dates.');
+      }
+      if (end <= start) {
+        throw new Error('End date must be after start date.');
+      }
+      const nights = Math.round((end - start) / 86400000);
+      if (nights <= 0) {
+        throw new Error('Booking must be at least one night.');
+      }
+      if (!matchingRange) {
+        throw new Error('Selected dates are not available for this listing.');
+      }
+      const totalPrice = nights * Number(listing.price || 0);
+      await api.createBooking(id, {
+        dateRange: {
+          start: startDate,
+          end: endDate,
+          from: startDate,
+          to: endDate,
+        },
+        totalPrice,
+      });
+      setMessage(`Booking submitted for ${startDate} → ${endDate}. Total: $${totalPrice}.`);
+      setShowModal(true);
+      setStartDate('');
+      setEndDate('');
+      setStartTouched(false);
+      setEndTouched(false);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
