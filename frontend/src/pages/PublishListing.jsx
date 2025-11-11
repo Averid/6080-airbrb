@@ -9,9 +9,9 @@ export default function PublishListing() {
   const [availability, setAvailability] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-
+ 
   useEffect(() => {
-    (async () => {
+    (async () => { 
       try {
         const data = await api.getListing(id);
         const l = data.listing || data;

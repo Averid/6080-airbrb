@@ -12,14 +12,14 @@ export default function Login() {
 
   async function onSubmit(e) {
     e.preventDefault();
-    setError('');
+    setError(''); 
     try {
       await login(email, password);
       navigate('/');
     } catch (err) {
       setError(err.message);
     }
-  }
+  } 
 
   return (
     <form onSubmit={onSubmit} style={{ maxWidth: 400, margin: '24px auto', display: 'grid', gap: 12 }}>

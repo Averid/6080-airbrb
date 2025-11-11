@@ -11,7 +11,7 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
-
+ 
   async function onSubmit(e) {
     e.preventDefault();
     setError('');

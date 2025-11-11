@@ -11,7 +11,7 @@ export default function Listings() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    (async () => {
+    (async () => { 
       try {
         const data = await api.getListings();
         // Assume backend returns { listings: [...] }
