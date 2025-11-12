@@ -121,3 +121,51 @@ export default function ListingView() {
       setError(err.message);
     }
   }
+  async function submitReview() {
+    setError('');
+    setMessage('');
+    try {
+      if (!selectedBooking) {
+        throw new Error('Please select a booking to attach this review to.');
+      }
+      await api.leaveReview(id, selectedBooking, { text: review.comment, rating: Number(review.score), author: user.email });
+      setMessage('Review posted.');
+      setReview({ score: 5, comment: '' });
+      setSelectedBooking('');
+      const data = await api.getListing(id);
+      setListing(data.listing || data);
+      if (user) {
+        const bookingData = await api.getBookingsForListing(id);
+        const mine = (bookingData.bookings || []).filter(
+          (b) => b.owner === user.email && b.status === 'accepted',
+        );
+        setBookingOptions(mine);
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  if (!listing) return <div style={{ padding: 16 }}>Loading...</div>;
+
+  const photos = [listing.thumbnail, ...(listing.images || [])].filter(Boolean);
+  const reviews = listing.reviews || [];
+  const rating = reviews.length ? reviews.reduce((a, r) => a + (r.rating || r.score || 0), 0) / reviews.length : 0;
+
+  return (
+    <div style={{ padding: 16 }}>
+      {error && <div role="alert" style={{ color: 'red' }}>{error}</div>}
+      <h2>{listing.title}</h2>
+      <div>{listing.addressString || listing.address?.street}</div>
+      <div>Type: {listing.type}</div>
+      <div>Price: ${listing.price}/night</div>
+      <div>Amenities: {(listing.amenities || []).join(', ')}</div>
+      <div>Bedrooms: {listing.bedrooms}, Beds: {listing.beds}, Bathrooms: {listing.bathrooms}</div>
+      <div style={{ margin: '12px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <RatingStars value={rating} /> <span>({reviews.length} reviews)</span> <RatingBreakdown reviews={reviews} />
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
+        {photos.map((src, i) => (
+          <img key={i} src={src} alt={`Property ${i}`} style={{ width: '100%', height: 160, objectFit: 'cover' }} />
+        ))}
+      </div>
