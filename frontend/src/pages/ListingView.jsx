@@ -169,3 +169,87 @@ export default function ListingView() {
           <img key={i} src={src} alt={`Property ${i}`} style={{ width: '100%', height: 160, objectFit: 'cover' }} />
         ))}
       </div>
+      {user && (
+        <div style={{ marginTop: 16, display: 'grid', gap: 8, maxWidth: 400 }}>
+          <h3>Make a booking</h3>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {availabilityRanges.length === 0 ? (
+              <span style={{ color: '#e67e22' }}>Host has not published availability yet.</span>
+            ) : (
+              availabilityRanges.map((range) => (
+                <span key={range.label} style={{ padding: '4px 10px', borderRadius: 999, background: '#eafaf1', border: '1px solid #2ecc71', color: '#1e8449' }}>
+                  {range.label}
+                </span>
+              ))
+            )}
+          </div>
+          <input
+            type="date"
+            aria-label="Start date"
+            value={startDate}
+            onChange={(e) => { setStartDate(e.target.value); setStartTouched(true); }}
+            onBlur={() => setStartTouched(true)}
+            style={fieldStyle(startTouched, startDate, startInRange)}
+          />
+          <input
+            type="date"
+            aria-label="End date"
+            value={endDate}
+            onChange={(e) => { setEndDate(e.target.value); setEndTouched(true); }}
+            onBlur={() => setEndTouched(true)}
+            style={fieldStyle(endTouched, endDate, endInRange && rangeValid)}
+          />
+          <div style={{ fontSize: 14, color: rangeValid ? '#1e8449' : '#c0392b' }}>
+            {startDate && endDate
+              ? rangeValid
+                ? `✅ Selected stay: ${startDate} → ${endDate} (${matchingRange?.label} availability)`
+                : '⚠️ Selected dates are outside available ranges.'
+              : 'Select start and end dates within any available range above.'}
+          </div>
+          <button onClick={makeBooking}>Confirm booking</button>
+        </div>
+      )}
+
+      {user && (
+        <div style={{ marginTop: 24, display: 'grid', gap: 8, maxWidth: 480 }}>
+          <h3>Leave a review (accepted bookings only)</h3>
+          {bookingOptions.length === 0 ? (
+            <div style={{ fontSize: 14, color: '#c0392b' }}>
+              You need an accepted booking for this listing before leaving a review.
+            </div>
+          ) : (
+            <select
+              value={selectedBooking}
+              onChange={(e) => setSelectedBooking(e.target.value)}
+              aria-label="Select booking"
+            >
+              <option value="">Select a booking</option>
+              {bookingOptions.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Booking #{b.id} — {(b.dateRange?.start || b.dateRange?.from)} → {(b.dateRange?.end || b.dateRange?.to)}
+                </option>
+              ))}
+            </select>
+          )}
+          <input type="number" min="1" max="5" value={review.score} onChange={(e) => setReview({ ...review, score: e.target.value })} aria-label="Score" />
+          <textarea value={review.comment} onChange={(e) => setReview({ ...review, comment: e.target.value })} placeholder="Comment" />
+          <button onClick={submitReview} disabled={bookingOptions.length === 0}>Post review</button>
+        </div>
+      )}
+
+      <div style={{ marginTop: 24 }}>
+        <h3>Reviews</h3>
+        {(reviews || []).map((r, i) => (
+          <div key={i} style={{ borderTop: '1px solid #eee', padding: '8px 0' }}>
+            <strong>{r.rating || r.score}/5</strong> — <span style={{ color: '#555' }}>{r.author || 'Anonymous'}</span>
+            <div>{r.comment || r.text}</div>
+          </div>
+        ))}
+      </div>
+      <Modal open={showModal} onClose={() => setShowModal(false)} title="Booking confirmed">
+        <p>{message}</p>
+        <button onClick={() => setShowModal(false)}>Close</button>
+      </Modal>
+    </div>
+  );
+}
