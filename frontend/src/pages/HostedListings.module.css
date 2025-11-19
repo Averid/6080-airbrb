@@ -196,5 +196,185 @@
     color: #94a3b8;
   }
   
-
+  .loadingState {
+    padding: 48px;
+    text-align: center;
+    color: #475569;
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  
+  .cardsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  
+  .listingCard {
+    background: #ffffff;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .listingMedia {
+    position: relative;
+    padding-top: 68%;
+    background-size: cover;
+    background-position: center;
+  }
+  
+  .statusBadge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  
+  .live {
+    background: rgba(34, 197, 94, 0.2);
+    color: #15803d;
+  }
+  
+  .draft {
+    background: rgba(234, 179, 8, 0.2);
+    color: #a16207;
+  }
+  
+  .listingBody {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .listingHeader h3 {
+    margin: 0;
+    font-size: 20px;
+    color: #0f172a;
+  }
+  
+  .listingHeader p {
+    margin: 4px 0 0;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+  
+  .listingMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  
+  .listingBadges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .listingBadges span {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+  }
+  
+  .listingActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  .primaryButton,
+  .secondaryButton,
+  .ghostButton {
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+  
+  .primaryButton {
+    background: linear-gradient(135deg, #ff385c, #e61e4d);
+    color: #ffffff;
+    box-shadow: 0 15px 30px rgba(230, 30, 77, 0.25);
+  }
+  
+  .secondaryButton {
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+  }
+  
+  .ghostButton {
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+    background: transparent;
+  }
+  
+  .primaryButton:hover,
+  .secondaryButton:hover,
+  .ghostButton:hover {
+    transform: translateY(-2px);
+  }
+  
+  .emptyState {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 40px;
+    border: 1px dashed rgba(148, 163, 184, 0.5);
+    text-align: center;
+    color: #475569;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .emptyState h3 {
+    margin: 0;
+    font-size: 22px;
+    color: #0f172a;
+  }
+  
+  .emptyState p {
+    margin: 0;
+  }
+  
+  @media (max-width: 640px) {
+    .hero {
+      padding: 24px;
+    }
+  
+    .actionBar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  
+    .listingMeta {
+      flex-direction: column;
+    }
+  
+    .listingActions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  
+  
   
