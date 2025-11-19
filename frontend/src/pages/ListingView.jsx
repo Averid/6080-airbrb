@@ -75,7 +75,7 @@ export default function ListingView() {
   const rangeValid = Boolean(matchingRange) && endDateObj > startDateObj;
 
   const validStyle = { backgroundColor: '#eafaf1', border: '1px solid #2ecc71' };
-  const invalidStyle = { backgroundColor: '#fdecea', border: '1px solid '#e74c3c' };
+  const invalidStyle = { backgroundColor: '#fdecea', border: '1px solid #e74c3c' };
   const fieldStyle = (touched, value, valid) => {
     if (!touched || !value) return {};
     return valid ? validStyle : invalidStyle;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { btn } from '../theme';
+import './Login.css';
 
 export default function Register() {
   const { register } = useAuth();
@@ -11,7 +11,7 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
- 
+
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
@@ -20,7 +20,7 @@ export default function Register() {
       return;
     }
     try {
-      await register(name, email, password);
+      await register(name.trim(), email, password);
       navigate('/');
     } catch (err) {
       setError(err.message);
@@ -28,16 +28,104 @@ export default function Register() {
   }
 
   return (
-    <form onSubmit={onSubmit} style={{ maxWidth: 400, margin: '24px auto', display: 'grid', gap: 12 }}>
-      <h2>Register</h2>
-      {error && <div role="alert" style={{ color: 'red' }}>{error}</div>}
-      <input aria-label="Name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-      <input aria-label="Email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <input aria-label="Password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} type="password" />
-      <input aria-label="Confirm password" placeholder="Confirm password" value={confirm} onChange={(e) => setConfirm(e.target.value)} type="password" />
-      <button type="submit" style={btn('primary')}>Create account</button>
-    </form>
+    <div className="login-page register-page">
+      <section className="login-hero" aria-label="Create your Airbrb account">
+        <div className="login-hero-overlay" />
+        <div className="login-hero-content">
+          <p className="login-hero-badge">Airbrb Community</p>
+          <h1>Share your space or find your next stay</h1>
+          <p>
+            Set up your Airbrb profile to start booking unique homes, hosting travelers, and managing your trips with ease.
+          </p>
+        </div>
+        <div className="login-hero-cta">
+          <span>Already have an account?</span>
+          <Link to="/login">Sign in</Link>
+        </div>
+      </section>
+
+      <section className="login-form-wrapper">
+        <form className="login-card" onSubmit={onSubmit}>
+          <div className="login-card-header">
+            <h2>Create your Airbrb account</h2>
+            <p>Tell us a bit about yourself to unlock the full Airbrb experience.</p>
+          </div>
+
+          {error && (
+            <div role="alert" className="login-error">
+              {error}
+            </div>
+          )}
+
+          <label className="login-field">
+            <span>Full name</span>
+            <input
+              aria-label="Full name"
+              placeholder="Jane Doe"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </label>
+
+          <label className="login-field">
+            <span>Email</span>
+            <input
+              aria-label="Email"
+              placeholder="name@example.com"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              required
+            />
+          </label>
+
+          <label className="login-field">
+            <span>Password</span>
+            <input
+              aria-label="Password"
+              placeholder="Create a password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type="password"
+              minLength={8}
+              required
+            />
+          </label>
+
+          <label className="login-field">
+            <span>Confirm password</span>
+            <input
+              aria-label="Confirm password"
+              placeholder="Re-enter password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              type="password"
+              minLength={8}
+              required
+            />
+          </label>
+
+          <p className="login-helper-text">
+            Use at least 8 characters with a mix of letters and numbers for a stronger password.
+          </p>
+
+          <p className="login-disclaimer">
+            By selecting Create account you agree to our Terms of Service and acknowledge the Privacy Policy.
+          </p>
+
+          <button type="submit" className="login-submit">
+            Create account
+          </button>
+
+          <p className="login-footer">
+            Already a member? <Link to="/login">Sign in here</Link>
+          </p>
+        </form>
+      </section>
+    </div>
   );
 }
-
-
