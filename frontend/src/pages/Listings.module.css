@@ -198,3 +198,171 @@
     gap: 16px;
   }
   
+  .gridEyebrow {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  
+  .gridHeader h2 {
+    margin: 4px 0 0;
+    font-size: 30px;
+    color: #0f172a;
+  }
+  
+  .refreshButton {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 22px;
+    background: rgba(15, 23, 42, 0.07);
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s ease;
+  }
+  
+  .refreshButton:hover {
+    background: rgba(15, 23, 42, 0.15);
+  }
+  
+  .errorBanner {
+    padding: 14px 18px;
+    border-radius: 18px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+  
+  .loadingState {
+    padding: 60px;
+    text-align: center;
+    color: #475569;
+    background: #ffffff;
+    border-radius: 28px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  
+  .cardsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  
+  .card {
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    min-height: 360px;
+    border: 1px solid rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px rgba(15, 23, 42, 0.15);
+  }
+  
+  .mockCard {
+    border-style: dashed;
+  }
+  
+  .cardMedia {
+    position: relative;
+    padding-top: 70%;
+    background-size: cover;
+    background-position: center;
+  }
+  
+  .cardStatus {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(17, 24, 39, 0.85);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    text-transform: capitalize;
+  }
+  
+  .cardBody {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .cardLocation {
+    margin: 0;
+    font-size: 13px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  
+  .cardBody h3 {
+    margin: 0;
+    font-size: 20px;
+    color: #0f172a;
+  }
+  
+  .cardMeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+  
+  .cardMeta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .cardMeta small {
+    color: #94a3b8;
+    font-weight: 400;
+  }
+  
+  .cardBadges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .cardBadges span {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+  }
+  
+  .mockNotice {
+    color: #475569;
+    font-size: 14px;
+    text-align: center;
+  }
+  
+  @media (max-width: 640px) {
+    .hero {
+      padding: 28px;
+    }
+  
+    .heroShowcase {
+      grid-template-columns: 1fr;
+    }
+  
+    .cardsGrid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  
+  
