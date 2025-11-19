@@ -188,3 +188,182 @@ export default function ListingForm({ mode }) {
             </div>
           </section>
 
+
+          {/* Property Details */}
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>Property Details</h2>
+            <p className={styles.sectionDescription}>
+              Help guests understand the space. Accurate details lead to better bookings.
+            </p>
+            <div className={styles.fieldGrid}>
+              <div className={styles.field}>
+                <label className={styles.label}>Bedrooms</label>
+                <input
+                  className={styles.input}
+                  type="number"
+                  placeholder="1"
+                  min="1"
+                  value={form.bedrooms}
+                  onChange={(e) => update('bedrooms', Number(e.target.value) || 1)}
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label}>Beds</label>
+                <input
+                  className={styles.input}
+                  type="number"
+                  placeholder="1"
+                  min="1"
+                  value={form.beds}
+                  onChange={(e) => update('beds', Number(e.target.value) || 1)}
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label}>Bathrooms</label>
+                <input
+                  className={styles.input}
+                  type="number"
+                  placeholder="1"
+                  min="1"
+                  step="0.5"
+                  value={form.bathrooms}
+                  onChange={(e) => update('bathrooms', Number(e.target.value) || 1)}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Address */}
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>Location</h2>
+            <p className={styles.sectionDescription}>
+              Where is your property located? This helps guests find and plan their stay.
+            </p>
+            <fieldset className={styles.fieldset}>
+              <legend className={styles.fieldsetLegend}>Address Details</legend>
+              <div className={styles.addressGrid}>
+                <div className={styles.field}>
+                  <label className={styles.label}>Street Address</label>
+                  <input
+                    className={styles.input}
+                    placeholder="123 Main Street"
+                    value={form.address.street}
+                    onChange={(e) => update('address', { ...form.address, street: e.target.value })}
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label className={styles.label}>City</label>
+                  <input
+                    className={styles.input}
+                    placeholder="New York"
+                    value={form.address.city}
+                    onChange={(e) => update('address', { ...form.address, city: e.target.value })}
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label className={styles.label}>State/Province</label>
+                  <input
+                    className={styles.input}
+                    placeholder="NY"
+                    value={form.address.state}
+                    onChange={(e) => update('address', { ...form.address, state: e.target.value })}
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label className={styles.label}>Postal Code</label>
+                  <input
+                    className={styles.input}
+                    placeholder="10001"
+                    value={form.address.postcode}
+                    onChange={(e) => update('address', { ...form.address, postcode: e.target.value })}
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label className={styles.label}>Country</label>
+                  <input
+                    className={styles.input}
+                    placeholder="United States"
+                    value={form.address.country}
+                    onChange={(e) => update('address', { ...form.address, country: e.target.value })}
+                  />
+                </div>
+              </div>
+      </fieldset>
+          </section>
+
+          {/* Images & Amenities */}
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>Visuals & Features</h2>
+            <p className={styles.sectionDescription}>
+              Showcase your space with images and highlight what makes it special.
+            </p>
+            <div className={styles.fieldGrid}>
+              <div className={`${styles.field} ${styles.fieldFull}`}>
+                <label className={styles.label}>
+                  Thumbnail Image URL <span className={styles.labelOptional}>(required)</span>
+                </label>
+                <input
+                  className={styles.input}
+                  type="url"
+                  placeholder="https://example.com/image.jpg"
+                  value={form.thumbnail}
+                  onChange={(e) => update('thumbnail', e.target.value)}
+                  required
+                />
+                {form.thumbnail && (
+                  <div className={styles.preview}>
+                    <p className={styles.previewTitle}>Preview:</p>
+                    <img
+                      src={form.thumbnail}
+                      alt="Thumbnail preview"
+                      className={styles.previewImage}
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className={`${styles.field} ${styles.fieldFull}`}>
+                <label className={styles.label}>
+                  Additional Image URLs <span className={styles.labelOptional}>(optional)</span>
+                </label>
+                <textarea
+                  className={styles.textarea}
+                  placeholder="Enter image URLs separated by commas&#10;https://example.com/image1.jpg, https://example.com/image2.jpg"
+                  value={form.images.join(', ')}
+                  onChange={(e) =>
+                    update(
+                      'images',
+                      e.target.value.split(',').map((t) => t.trim()).filter(Boolean)
+                    )
+                  }
+                />
+      </div>
+
+              <div className={`${styles.field} ${styles.fieldFull}`}>
+                <label className={styles.label}>
+                  Amenities <span className={styles.labelOptional}>(optional)</span>
+                </label>
+                <input
+                  className={styles.input}
+                  placeholder="WiFi, Kitchen, Parking, Pool, etc. (comma separated)"
+                  value={form.amenities.join(', ')}
+                  onChange={(e) =>
+                    update(
+                      'amenities',
+                      e.target.value.split(',').map((t) => t.trim()).filter(Boolean)
+                    )
+                  }
+                />
+              </div>
+            </div>
+          </section>
+
