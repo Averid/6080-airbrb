@@ -10,15 +10,24 @@ export default function ProfitGraph({ series }) {
     if (s.dayAgo >= 0 && s.dayAgo <= 30) points[30 - s.dayAgo].y += s.amount;
   }
   const maxY = Math.max(10, ...points.map((p) => p.y));
-  const w = 640, h = 200, pad = 24;
+  const w = 640;
+  const h = 220;
+  const pad = 24;
   const sx = (i) => pad + (i / 30) * (w - pad * 2);
   const sy = (v) => h - pad - (v / maxY) * (h - pad * 2);
   const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${sx(i)} ${sy(p.y)}`).join(' ');
 
   return (
-    <div style={{ border: '1px solid #eee', padding: 8, borderRadius: 8 }}>
-      <div style={{ marginBottom: 8 }}>Profit last 30 days</div>
-      <svg width={w} height={h} role="img" aria-label="Profit graph">
+    <div style={{ border: '1px solid #eee', padding: 16, borderRadius: 16, width: '100%' }}>
+      <div style={{ marginBottom: 12, fontWeight: 600 }}>Profit last 30 days</div>
+      <svg
+        role="img"
+        aria-label="Profit graph"
+        viewBox={`0 0 ${w} ${h}`}
+        width="100%"
+        height="auto"
+        preserveAspectRatio="xMidYMid meet"
+      >
         <polyline points={`${pad},${h-pad} ${w-pad},${h-pad}`} stroke="#ccc" fill="none" />
         <path d={d} stroke="#4a90e2" fill="none" strokeWidth={2} />
         {points.map((p, i) => (
