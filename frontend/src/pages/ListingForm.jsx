@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
-import { btn } from '../theme';
+import styles from './ListingForm.module.css';
 
 // Shared create/edit form.
 export default function ListingForm({ mode }) {
@@ -75,13 +75,13 @@ export default function ListingForm({ mode }) {
         images: data.images || [],
         metadata: data.metadata || {},
       });
+      setError('');
     } catch (err) {
       setError(err.message || 'Invalid JSON file');
     } finally {
       e.target.value = '';
     }
   }
-
 
   async function onSave() {
     setSaving(true);
@@ -101,37 +101,90 @@ export default function ListingForm({ mode }) {
   }
 
   return (
-    <div style={{ padding: 16, display: 'grid', gap: 8, maxWidth: 640, margin: '0 auto' }}>
-      <h2>{mode === 'create' ? 'Create Listing' : 'Edit Listing'}</h2>
-      {error && <div role="alert" style={{ color: 'red' }}>{error}</div>}
-      <input placeholder="Title" value={form.title} onChange={(e) => update('title', e.target.value)} />
-      <input placeholder="Thumbnail URL" value={form.thumbnail} onChange={(e) => update('thumbnail', e.target.value)} />
-      <input placeholder="Type" value={form.type} onChange={(e) => update('type', e.target.value)} />
-      <input type="number" placeholder="Price per night" value={form.price} onChange={(e) => update('price', Number(e.target.value))} />
-      <input type="number" placeholder="Bathrooms" value={form.bathrooms} onChange={(e) => update('bathrooms', Number(e.target.value))} />
-      <input type="number" placeholder="Bedrooms" value={form.bedrooms} onChange={(e) => update('bedrooms', Number(e.target.value))} />
-      <input type="number" placeholder="Beds" value={form.beds} onChange={(e) => update('beds', Number(e.target.value))} />
-      <input placeholder="Amenities (comma separated)" value={form.amenities.join(', ')} onChange={(e) => update('amenities', e.target.value.split(',').map((t) => t.trim()).filter(Boolean))} />
-      <input placeholder="Images (comma separated URLs)" value={form.images.join(', ')} onChange={(e) => update('images', e.target.value.split(',').map((t) => t.trim()).filter(Boolean))} />
+    <div className={styles.page}>
+      <div className={styles.container}>
+        <div className={styles.header}>
+          <p className={styles.eyebrow}>Host Dashboard</p>
+          <h1 className={styles.title}>
+            {mode === 'create' ? 'Create a new listing' : 'Edit your listing'}
+          </h1>
+          <p className={styles.subtitle}>
+            {mode === 'create'
+              ? 'Share your space with travelers from around the world. Fill in the details below to get started.'
+              : 'Update your listing information to keep it current and attractive to guests.'}
+          </p>
+        </div>
 
-      <fieldset style={{ border: '1px solid #eee' }}>
-        <legend>Address</legend>
-        <input placeholder="Street" value={form.address.street} onChange={(e) => update('address', { ...form.address, street: e.target.value })} />
-        <input placeholder="City" value={form.address.city} onChange={(e) => update('address', { ...form.address, city: e.target.value })} />
-        <input placeholder="State" value={form.address.state} onChange={(e) => update('address', { ...form.address, state: e.target.value })} />
-        <input placeholder="Postcode" value={form.address.postcode} onChange={(e) => update('address', { ...form.address, postcode: e.target.value })} />
-        <input placeholder="Country" value={form.address.country} onChange={(e) => update('address', { ...form.address, country: e.target.value })} />
-      </fieldset>
+        <form
+          className={styles.form}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSave();
+          }}
+        >
+          {error && (
+            <div role="alert" className={styles.error}>
+              {error}
+            </div>
+          )}
 
-      <div>
-        <label htmlFor="import-json">Optional: Import listing from JSON</label>
-        <input id="import-json" type="file" accept="application/json" onChange={onFileUpload} />
-      </div>
+          {/* Basic Information */}
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>Basic Information</h2>
+            <p className={styles.sectionDescription}>
+              Start with the essentials. Give your listing a memorable title and set the right price.
+            </p>
+            <div className={styles.fieldGrid}>
+              <div className={`${styles.field} ${styles.fieldFull}`}>
+                <label className={styles.label}>
+                  Listing Title <span className={styles.labelOptional}>(required)</span>
+                </label>
+                <input
+                  className={styles.input}
+                  placeholder="e.g., Cozy Downtown Apartment with City Views"
+                  value={form.title}
+                  onChange={(e) => update('title', e.target.value)}
+                  required
+                />
+              </div>
 
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button style={btn('primary')} onClick={onSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
-        <button style={btn('base')} onClick={() => navigate('/host/listings')} type="button">Cancel</button>
-      </div>
-    </div>
-  );
-}
+              <div className={styles.field}>
+                <label className={styles.label}>
+                  Property Type <span className={styles.labelOptional}>(required)</span>
+                </label>
+                <select
+                  className={styles.select}
+                  value={form.type}
+                  onChange={(e) => update('type', e.target.value)}
+                  required
+                >
+                  <option value="">Select type</option>
+                  <option value="Apartment">Apartment</option>
+                  <option value="House">House</option>
+                  <option value="Condo">Condo</option>
+                  <option value="Villa">Villa</option>
+                  <option value="Cabin">Cabin</option>
+                  <option value="Studio">Studio</option>
+                  <option value="Loft">Loft</option>
+                  <option value="Townhouse">Townhouse</option>
+                </select>
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label}>
+                  Price per Night <span className={styles.labelOptional}>(required)</span>
+                </label>
+                <input
+                  className={styles.input}
+                  type="number"
+                  placeholder="0"
+                  min="0"
+                  step="1"
+                  value={form.price || ''}
+                  onChange={(e) => update('price', Number(e.target.value) || 0)}
+                  required
+                />
+              </div>
+            </div>
+          </section>
+
