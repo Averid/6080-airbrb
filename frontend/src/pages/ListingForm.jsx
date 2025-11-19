@@ -367,3 +367,47 @@ export default function ListingForm({ mode }) {
             </div>
           </section>
 
+          {/* Import Section */}
+          <section className={styles.section}>
+            <div className={styles.importSection}>
+              <label htmlFor="import-json" className={styles.importLabel}>
+                Quick Import from JSON
+              </label>
+              <p className={styles.sectionDescription}>
+                Have a listing JSON file? Upload it to quickly populate all fields.
+              </p>
+              <input
+                id="import-json"
+                type="file"
+                accept="application/json"
+                onChange={onFileUpload}
+                className={styles.fileInput}
+              />
+              <label htmlFor="import-json" className={styles.fileInputLabel}>
+                Choose JSON File
+              </label>
+            </div>
+          </section>
+
+          {/* Actions */}
+          <div className={styles.actions}>
+            <button
+              type="submit"
+              className={`${styles.button} ${styles.buttonPrimary}`}
+              disabled={saving}
+            >
+              {saving ? 'Saving...' : mode === 'create' ? 'Create Listing' : 'Save Changes'}
+            </button>
+            <button
+              type="button"
+              className={`${styles.button} ${styles.buttonSecondary}`}
+              onClick={() => navigate('/host/listings')}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
