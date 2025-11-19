@@ -192,6 +192,138 @@
     margin-bottom: 12px;
   }
   
-
+  .fileInput {
+    display: none;
+  }
+  
+  .fileInputLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #ffffff;
+    border: 1px solid #ebebeb;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #222222;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .fileInputLabel:hover {
+    border-color: #ff385c;
+    color: #ff385c;
+    box-shadow: 0 4px 12px rgba(255, 56, 92, 0.15);
+  }
+  
+  .fileInputLabel::before {
+    content: '📁';
+    font-size: 16px;
+  }
+  
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid #ebebeb;
+  }
+  
+  .button {
+    border: none;
+    border-radius: 12px;
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    flex: 1;
+    max-width: 200px;
+  }
+  
+  .buttonPrimary {
+    background: linear-gradient(135deg, #ff385c, #e61e4d);
+    color: #ffffff;
+  }
+  
+  .buttonPrimary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(230, 30, 77, 0.25);
+  }
+  
+  .buttonPrimary:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  
+  .buttonPrimary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .buttonSecondary {
+    background: #ffffff;
+    color: #222222;
+    border: 1px solid #ebebeb;
+  }
+  
+  .buttonSecondary:hover {
+    border-color: #222222;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  
+  .preview {
+    margin-top: 24px;
+    padding: 20px;
+    background: #f7f7f7;
+    border-radius: 12px;
+    border: 1px solid #ebebeb;
+  }
+  
+  .previewTitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: #222222;
+    margin-bottom: 12px;
+  }
+  
+  .previewImage {
+    width: 100%;
+    max-width: 300px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .previewInfo {
+    font-size: 14px;
+    color: #717171;
+    line-height: 1.6;
+  }
+  
+  @media (max-width: 768px) {
+    .form {
+      padding: 32px 24px;
+    }
+  
+    .fieldGrid {
+      grid-template-columns: 1fr;
+    }
+  
+    .addressGrid {
+      grid-template-columns: 1fr;
+    }
+  
+    .actions {
+      flex-direction: column;
+    }
+  
+    .button {
+      max-width: 100%;
+    }
+  }
+  
   
   
