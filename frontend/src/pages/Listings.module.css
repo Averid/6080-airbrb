@@ -1,0 +1,200 @@
+.page {
+    padding: 48px clamp(16px, 6vw, 72px) 80px;
+    background: linear-gradient(180deg, #f6f4ff 0%, #ffffff 45%, #fef6f4 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 32px;
+    background: #0f172a;
+    border-radius: 32px;
+    padding: 36px;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.14), transparent 45%);
+    pointer-events: none;
+  }
+  
+  .heroContent {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  
+  .heroBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  
+  .heroContent h1 {
+    font-size: clamp(32px, 4vw, 48px);
+    margin: 0;
+  }
+  
+  .heroContent p {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.8);
+    margin: 0;
+  }
+  
+  .heroStats {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  
+  .heroStats div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    min-width: 120px;
+  }
+  
+  .heroStats strong {
+    font-size: 20px;
+  }
+  
+  .heroStats span {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  
+  .heroShowcase {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  
+  .showcaseCard {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  
+  .showcaseImage {
+    width: 100%;
+    border-radius: 18px;
+    padding-top: 65%;
+    background-size: cover;
+    background-position: center;
+  }
+  
+  .showcaseBody {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .showcaseLocation {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  
+  .showcaseBody h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+  
+  .showcasePrice {
+    margin: 0;
+    font-weight: 600;
+  }
+  
+  .showcaseRating {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  
+  .showcaseRating span {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+  
+  .showcaseBadges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  
+  .showcaseBadges span {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+  }
+  
+  .filtersSection {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  
+  .filtersIntro p {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    color: #a855f7;
+  }
+  
+  .filtersIntro h2 {
+    margin: 6px 0;
+    font-size: 28px;
+    color: #0f172a;
+  }
+  
+  .filtersIntro span {
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  .gridSection {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .gridHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  
