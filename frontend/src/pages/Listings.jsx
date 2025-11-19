@@ -254,6 +254,70 @@ export default function Listings() {
           </div>
         )}
 
+{isLoading ? (
+          <div className={styles.loadingState}>Loading the latest stays…</div>
+        ) : (
+          <div className={styles.cardsGrid}>
+            {displayCards.map((listing) => {
+              const image = deriveImage(listing);
+              const location = deriveLocation(listing);
+              const rating = deriveRating(listing);
+              const badges = deriveBadges(listing);
+              const price = listing.price || listing.pricePerNight || listing.priceFrom || 0;
+              const isMock = !listing.id;
+
+              const cardContent = (
+                <>
+                  <div className={styles.cardMedia} style={{ backgroundImage: `url(${image})` }}>
+                    {listing.myBookingStatus && (
+                      <span className={styles.cardStatus}>{listing.myBookingStatus}</span>
+                    )}
+                  </div>
+                  <div className={styles.cardBody}>
+                    <p className={styles.cardLocation}>{location}</p>
+                    <h3>{listing.title || listing.name || 'Untitled listing'}</h3>
+                    <div className={styles.cardMeta}>
+                      <span>${price}/night</span>
+                      {rating.value ? (
+                        <span>
+                          ★ {rating.value} <small>({rating.count})</small>
+                        </span>
+                      ) : (
+                        <span>New</span>
+                      )}
+                    </div>
+                    <div className={styles.cardBadges}>
+                      {badges.map((badge) => (
+                        <span key={`${listing.id || listing.slug}-${badge}`}>{badge}</span>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              );
+
+              return listing.id ? (
+                <Link key={listing.id} to={`/listing/${listing.id}`} className={styles.card}>
+                  {cardContent}
+                </Link>
+              ) : (
+                <article key={listing.slug || listing.title} className={`${styles.card} ${styles.mockCard}`}>
+                  {cardContent}
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {!hasRealResults && !isLoading && (
+          <p className={styles.mockNotice}>
+            Showing curated Airbrb Collection data to illustrate the new marketplace experience.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
+
 
 
 
