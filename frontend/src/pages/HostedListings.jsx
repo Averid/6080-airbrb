@@ -191,4 +191,75 @@ export default function HostedListings() {
           </div>
         </div>
 
+        {isLoading ? (
+          <div className={styles.loadingState}>Loading your homes…</div>
+        ) : mine.length ? (
+          <div className={styles.cardsGrid}>
+            {mine.map((l) => (
+              <article key={l.id} className={styles.listingCard}>
+                <div
+                  className={styles.listingMedia}
+                  style={{ backgroundImage: `url(${l.thumbnail || l.images?.[0] || ''})` }}
+                >
+                  <span className={`${styles.statusBadge} ${l.published ? styles.live : styles.draft}`}>
+                    {l.published ? 'Live' : 'Draft'}
+                  </span>
+                </div>
+                <div className={styles.listingBody}>
+                  <div className={styles.listingHeader}>
+                    <h3>{l.title}</h3>
+                    <p>{l.addressString || l.address?.city || 'Unspecified location'}</p>
+                  </div>
+                  <div className={styles.listingMeta}>
+                    <span>${l.price}/night</span>
+                    <span>{l.beds} beds · {l.bathrooms} baths</span>
+                    <span>{(l.reviews || []).length} reviews</span>
+                  </div>
+                  <div className={styles.listingBadges}>
+                    <span>{l.type}</span>
+                    <span>{l.amenities?.slice(0, 1).join(', ') || 'Flexible cancel'}</span>
+                  </div>
+                  <div className={styles.listingActions}>
+                    <Link to={`/host/edit/${l.id}`} className={styles.ghostButton}>
+                      Edit
+                    </Link>
+                    <Link to={`/host/requests/${l.id}`} className={styles.ghostButton}>
+                      Bookings
+                    </Link>
+                    <button type="button" className={styles.ghostButton} onClick={() => remove(l.id)}>
+                      Delete
+                    </button>
+                    {!l.published && (
+                      <button type="button" className={styles.primaryButton} onClick={() => publish(l.id)}>
+                        Publish
+                      </button>
+                    )}
+                    {l.published && (
+                      <button type="button" className={styles.secondaryButton} onClick={() => unpublish(l.id)}>
+                        Unpublish
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className={styles.emptyState}>
+            <h3>No homes hosted yet</h3>
+            <p>Showcase your first stay to unlock analytics, bookings, and payouts.</p>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={() => navigate('/host/create')}
+            >
+              Start hosting
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
 
