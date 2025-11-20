@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import RatingStars from '../components/RatingStars';
 import RatingBreakdown from '../components/RatingBreakdown';
 import Modal from '../components/Modal';
+import styles from './ListingView.module.css';
 
 export default function ListingView() {
   const { id } = useParams();
@@ -74,13 +75,6 @@ export default function ListingView() {
       : null;
   const rangeValid = Boolean(matchingRange) && endDateObj > startDateObj;
 
-  const validStyle = { backgroundColor: '#eafaf1', border: '1px solid #2ecc71' };
-  const invalidStyle = { backgroundColor: '#fdecea', border: '1px solid #e74c3c' };
-  const fieldStyle = (touched, value, valid) => {
-    if (!touched || !value) return {};
-    return valid ? validStyle : invalidStyle;
-  };
-
   async function makeBooking() {
     setError('');
     setMessage('');
@@ -146,105 +140,180 @@ export default function ListingView() {
     }
   }
 
-  if (!listing) return <div style={{ padding: 16 }}>Loading...</div>;
+  if (!listing) return <div className={styles.page}>Loading...</div>;
 
   const photos = [listing.thumbnail, ...(listing.images || [])].filter(Boolean);
   const reviews = listing.reviews || [];
   const rating = reviews.length ? reviews.reduce((a, r) => a + (r.rating || r.score || 0), 0) / reviews.length : 0;
 
   return (
-    <div style={{ padding: 16 }}>
-      {error && <div role="alert" style={{ color: 'red' }}>{error}</div>}
-      <h2>{listing.title}</h2>
-      <div>{listing.addressString || listing.address?.street}</div>
-      <div>Type: {listing.type}</div>
-      <div>Price: ${listing.price}/night</div>
-      <div>Amenities: {(listing.amenities || []).join(', ')}</div>
-      <div>Bedrooms: {listing.bedrooms}, Beds: {listing.beds}, Bathrooms: {listing.bathrooms}</div>
-      <div style={{ margin: '12px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <RatingStars value={rating} /> <span>({reviews.length} reviews)</span> <RatingBreakdown reviews={reviews} />
+    <div className={styles.page}>
+      {error && <div role="alert" className={styles.error}>{error}</div>}
+      
+      <div className={styles.headerSection}>
+        <h1 className={styles.title}>{listing.title}</h1>
+        <div className={styles.address}>{listing.addressString || listing.address?.street}</div>
+        
+        <div className={styles.infoGrid}>
+          <div className={styles.infoItem}>
+            <span className={styles.infoLabel}>Type</span>
+            <span className={styles.typeBadge}>{listing.type}</span>
+          </div>
+          <div className={styles.infoItem}>
+            <span className={styles.infoLabel}>Price per night</span>
+            <span className={`${styles.infoValue} ${styles.priceHighlight}`}>${listing.price}/night</span>
+          </div>
+          <div className={styles.infoItem}>
+            <span className={styles.infoLabel}>Bedrooms</span>
+            <span className={styles.infoValue}>{listing.bedrooms}</span>
+          </div>
+          <div className={styles.infoItem}>
+            <span className={styles.infoLabel}>Beds</span>
+            <span className={styles.infoValue}>{listing.beds}</span>
+          </div>
+          <div className={styles.infoItem}>
+            <span className={styles.infoLabel}>Bathrooms</span>
+            <span className={styles.infoValue}>{listing.bathrooms}</span>
+          </div>
+        </div>
+
+        <div className={styles.ratingSection}>
+          <RatingStars value={rating} />
+          <span className={styles.ratingText}>({reviews.length} reviews)</span>
+          <RatingBreakdown reviews={reviews} />
+        </div>
+
+        {listing.amenities && listing.amenities.length > 0 && (
+          <div className={styles.amenitiesSection}>
+            <div className={styles.amenitiesTitle}>Amenities</div>
+            <div className={styles.amenitiesList}>
+              {listing.amenities.map((amenity, i) => (
+                <span key={i} className={styles.amenityTag}>{amenity}</span>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
-        {photos.map((src, i) => (
-          <img key={i} src={src} alt={`Property ${i}`} style={{ width: '100%', height: 160, objectFit: 'cover' }} />
-        ))}
-      </div>
+
+      {photos.length > 0 && (
+        <div className={styles.photos}>
+          {photos.map((src, i) => (
+            <img key={i} src={src} alt={`Property ${i + 1}`} className={styles.photo} />
+          ))}
+        </div>
+      )}
       {user && (
-        <div style={{ marginTop: 16, display: 'grid', gap: 8, maxWidth: 400 }}>
+        <div className={styles.bookingSection}>
           <h3>Make a booking</h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <div className={styles.availabilityRanges}>
             {availabilityRanges.length === 0 ? (
-              <span style={{ color: '#e67e22' }}>Host has not published availability yet.</span>
+              <span className={styles.noAvailability}>Host has not published availability yet.</span>
             ) : (
               availabilityRanges.map((range) => (
-                <span key={range.label} style={{ padding: '4px 10px', borderRadius: 999, background: '#eafaf1', border: '1px solid #2ecc71', color: '#1e8449' }}>
+                <span key={range.label} className={styles.availabilityChip}>
                   {range.label}
                 </span>
               ))
             )}
           </div>
-          <input
-            type="date"
-            aria-label="Start date"
-            value={startDate}
-            onChange={(e) => { setStartDate(e.target.value); setStartTouched(true); }}
-            onBlur={() => setStartTouched(true)}
-            style={fieldStyle(startTouched, startDate, startInRange)}
-          />
-          <input
-            type="date"
-            aria-label="End date"
-            value={endDate}
-            onChange={(e) => { setEndDate(e.target.value); setEndTouched(true); }}
-            onBlur={() => setEndTouched(true)}
-            style={fieldStyle(endTouched, endDate, endInRange && rangeValid)}
-          />
-          <div style={{ fontSize: 14, color: rangeValid ? '#1e8449' : '#c0392b' }}>
+          <div className={styles.dateInputGroup}>
+            <input
+              type="date"
+              aria-label="Start date"
+              value={startDate}
+              onChange={(e) => { setStartDate(e.target.value); setStartTouched(true); }}
+              onBlur={() => setStartTouched(true)}
+              className={`${styles.dateInput} ${startTouched && startDate ? (startInRange ? styles.valid : styles.invalid) : ''}`}
+            />
+            <input
+              type="date"
+              aria-label="End date"
+              value={endDate}
+              onChange={(e) => { setEndDate(e.target.value); setEndTouched(true); }}
+              onBlur={() => setEndTouched(true)}
+              className={`${styles.dateInput} ${endTouched && endDate ? (endInRange && rangeValid ? styles.valid : styles.invalid) : ''}`}
+            />
+          </div>
+          <div className={`${styles.dateValidationMessage} ${startDate && endDate ? (rangeValid ? styles.success : styles.error) : styles.info}`}>
             {startDate && endDate
               ? rangeValid
                 ? `✅ Selected stay: ${startDate} → ${endDate} (${matchingRange?.label} availability)`
                 : '⚠️ Selected dates are outside available ranges.'
               : 'Select start and end dates within any available range above.'}
           </div>
-          <button onClick={makeBooking}>Confirm booking</button>
+          <button className={styles.bookingButton} onClick={makeBooking} disabled={!rangeValid}>
+            Confirm booking
+          </button>
         </div>
       )}
 
       {user && (
-        <div style={{ marginTop: 24, display: 'grid', gap: 8, maxWidth: 480 }}>
+        <div className={styles.reviewSection}>
           <h3>Leave a review (accepted bookings only)</h3>
-          {bookingOptions.length === 0 ? (
-            <div style={{ fontSize: 14, color: '#c0392b' }}>
-              You need an accepted booking for this listing before leaving a review.
-            </div>
-          ) : (
-            <select
-              value={selectedBooking}
-              onChange={(e) => setSelectedBooking(e.target.value)}
-              aria-label="Select booking"
+          <div className={styles.reviewForm}>
+            {bookingOptions.length === 0 ? (
+              <div style={{ fontSize: 14, color: '#c0392b', padding: '12px', background: '#fdecea', borderRadius: '8px' }}>
+                You need an accepted booking for this listing before leaving a review.
+              </div>
+            ) : (
+              <select
+                value={selectedBooking}
+                onChange={(e) => setSelectedBooking(e.target.value)}
+                aria-label="Select booking"
+                style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '15px' }}
+              >
+                <option value="">Select a booking</option>
+                {bookingOptions.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    Booking #{b.id} — {(b.dateRange?.start || b.dateRange?.from)} → {(b.dateRange?.end || b.dateRange?.to)}
+                  </option>
+                ))}
+              </select>
+            )}
+            <input 
+              type="number" 
+              min="1" 
+              max="5" 
+              value={review.score} 
+              onChange={(e) => setReview({ ...review, score: e.target.value })} 
+              aria-label="Score"
+              style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '15px' }}
+            />
+            <textarea 
+              value={review.comment} 
+              onChange={(e) => setReview({ ...review, comment: e.target.value })} 
+              placeholder="Write your review..."
+              style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '15px', minHeight: '100px', fontFamily: 'inherit' }}
+            />
+            <button 
+              onClick={submitReview} 
+              disabled={bookingOptions.length === 0}
+              className={styles.bookingButton}
+              style={{ opacity: bookingOptions.length === 0 ? 0.5 : 1 }}
             >
-              <option value="">Select a booking</option>
-              {bookingOptions.map((b) => (
-                <option key={b.id} value={b.id}>
-                  Booking #{b.id} — {(b.dateRange?.start || b.dateRange?.from)} → {(b.dateRange?.end || b.dateRange?.to)}
-                </option>
-              ))}
-            </select>
-          )}
-          <input type="number" min="1" max="5" value={review.score} onChange={(e) => setReview({ ...review, score: e.target.value })} aria-label="Score" />
-          <textarea value={review.comment} onChange={(e) => setReview({ ...review, comment: e.target.value })} placeholder="Comment" />
-          <button onClick={submitReview} disabled={bookingOptions.length === 0}>Post review</button>
+              Post review
+            </button>
+          </div>
         </div>
       )}
 
-      <div style={{ marginTop: 24 }}>
+      <div className={styles.reviewsList}>
         <h3>Reviews</h3>
-        {(reviews || []).map((r, i) => (
-          <div key={i} style={{ borderTop: '1px solid #eee', padding: '8px 0' }}>
-            <strong>{r.rating || r.score}/5</strong> — <span style={{ color: '#555' }}>{r.author || 'Anonymous'}</span>
-            <div>{r.comment || r.text}</div>
+        {reviews.length === 0 ? (
+          <div style={{ padding: '24px', textAlign: 'center', color: '#717171' }}>
+            No reviews yet. Be the first to review this property!
           </div>
-        ))}
+        ) : (
+          reviews.map((r, i) => (
+            <div key={i} className={styles.reviewItem}>
+              <div className={styles.reviewHeader}>
+                <span className={styles.reviewRating}>{r.rating || r.score}/5</span>
+                <span className={styles.reviewAuthor}>— {r.author || 'Anonymous'}</span>
+              </div>
+              <div className={styles.reviewText}>{r.comment || r.text}</div>
+            </div>
+          ))
+        )}
       </div>
       <Modal open={showModal} onClose={() => setShowModal(false)} title="Booking confirmed">
         <p>{message}</p>
