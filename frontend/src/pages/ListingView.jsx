@@ -6,6 +6,9 @@ import RatingStars from '../components/RatingStars';
 import RatingBreakdown from '../components/RatingBreakdown';
 import SelectableRatingStars from '../components/SelectableRatingStars';
 import Modal from '../components/Modal';
+import bedroomIcon from '../assets/bedroom.svg';
+import bedIcon from '../assets/bed.svg';
+import bathroomIcon from '../assets/bathroom.svg';
 import styles from './ListingView.module.css';
 
 export default function ListingView() {
@@ -165,15 +168,24 @@ export default function ListingView() {
             <span className={`${styles.infoValue} ${styles.priceHighlight}`}>${listing.price}/night</span>
           </div>
           <div className={styles.infoItem}>
-            <span className={styles.infoLabel}>Bedrooms</span>
+            <span className={styles.infoLabel}>
+              <img src={bedroomIcon} alt="" className={styles.infoIcon} />
+              Bedrooms
+            </span>
             <span className={styles.infoValue}>{listing.bedrooms}</span>
           </div>
           <div className={styles.infoItem}>
-            <span className={styles.infoLabel}>Beds</span>
+            <span className={styles.infoLabel}>
+              <img src={bedIcon} alt="" className={styles.infoIcon} />
+              Beds
+            </span>
             <span className={styles.infoValue}>{listing.beds}</span>
           </div>
           <div className={styles.infoItem}>
-            <span className={styles.infoLabel}>Bathrooms</span>
+            <span className={styles.infoLabel}>
+              <img src={bathroomIcon} alt="" className={styles.infoIcon} />
+              Bathrooms
+            </span>
             <span className={styles.infoValue}>{listing.bathrooms}</span>
           </div>
         </div>

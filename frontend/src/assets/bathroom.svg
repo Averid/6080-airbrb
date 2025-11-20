@@ -1,0 +1,23 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bathroom icon">
+  <!-- 浴缸主体 -->
+  <path
+    d="M12 20 L12 48 Q12 52 16 52 L48 52 Q52 52 52 48 L52 20 Q52 16 48 16 L16 16 Q12 16 12 20 Z"
+    fill="#FF385C"
+    stroke="#E0A800"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <!-- 浴缸内部 -->
+  <path
+    d="M16 20 L16 48 Q16 50 18 50 L46 50 Q48 50 48 48 L48 20 Q48 18 46 18 L18 18 Q16 18 16 20 Z"
+    fill="#FFC107"
+  />
+  <!-- 水 -->
+  <ellipse cx="32" cy="40" rx="14" ry="6" fill="#4FC3F7" opacity="0.6"/>
+  <!-- 水龙头 -->
+  <rect x="28" y="8" width="8" height="8" rx="1" fill="#FF385C" stroke="#E0A800" stroke-width="1.5"/>
+  <circle cx="32" cy="12" r="2" fill="#222222"/>
+  <!-- 水龙头出水 -->
+  <path d="M32 16 Q30 20 30 24" stroke="#4FC3F7" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
+
