@@ -5,49 +5,6 @@ import SearchFilters from '../components/SearchFilters';
 import { useAuth } from '../context/AuthContext';
 import styles from './Listings.module.css';
 
-const curatedShowcase = [
-  {
-    slug: 'amalfi-serenity',
-    title: 'Casa Luminosa',
-    location: 'Amalfi Coast · Italy',
-    price: 720,
-    rating: 4.98,
-    reviewsCount: 128,
-    image: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=80',
-    badges: ['Infinity pool', 'Private chef', 'Sunset terrace'],
-  },
-  {
-    slug: 'kyoto-teahouse',
-    title: 'Sora-ya Pavilion',
-    location: 'Higashiyama · Kyoto',
-    price: 420,
-    rating: 4.92,
-    reviewsCount: 203,
-    image: 'https://images.unsplash.com/photo-1501117716987-c8e1ecb210cc?auto=format&fit=crop&w=1200&q=80',
-    badges: ['Onsen tub', 'Tea ceremony', 'Garden view'],
-  },
-  {
-    slug: 'desert-atrium',
-    title: 'Aurora Dune Villa',
-    location: 'Joshua Tree · US',
-    price: 560,
-    rating: 4.97,
-    reviewsCount: 187,
-    image: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80',
-    badges: ['Stargazing deck', 'Plunge pool', 'Desert sauna'],
-  },
-  {
-    slug: 'bali-haven',
-    title: 'Tirta Canopy Estate',
-    location: 'Ubud · Bali',
-    price: 380,
-    rating: 4.95,
-    reviewsCount: 254,
-    image: 'https://images.unsplash.com/photo-1505691723518-36a5ac3be353?auto=format&fit=crop&w=1200&q=80',
-    badges: ['Floating breakfast', 'Jungle views', 'Yoga shala'],
-  },
-];
-
 export default function Listings() {
   const { user } = useAuth();
   const [listings, setListings] = useState([]);
@@ -136,11 +93,70 @@ export default function Listings() {
   }, [listings, filters, user]);
 
   const hasRealResults = filtered.length > 0;
-  const displayCards = hasRealResults ? filtered : curatedShowcase;
+  const displayCards = filtered;
+  
+  // Get top-rated listings for hero showcase
+  const topRatedListings = useMemo(() => {
+    const published = listings.filter((l) => l.published);
+    if (published.length === 0) return [];
+    
+    // Calculate rating for each listing
+    const withRatings = published.map((listing) => {
+      const reviews = listing.reviews || [];
+      const rating = reviews.length
+        ? reviews.reduce((acc, r) => acc + (r.rating || r.score || 0), 0) / reviews.length
+        : 0;
+      return { ...listing, calculatedRating: rating, reviewsCount: reviews.length };
+    });
+    
+    // Sort by rating (highest first), then by number of reviews
+    const sorted = [...withRatings].sort((a, b) => {
+      if (b.calculatedRating !== a.calculatedRating) {
+        return b.calculatedRating - a.calculatedRating;
+      }
+      return b.reviewsCount - a.reviewsCount;
+    });
+    
+    // Return top 3 highest rated listings
+    return sorted.slice(0, 3);
+  }, [listings]);
+  
+  // Calculate average rating for all published listings
+  const averageRating = useMemo(() => {
+    const published = listings.filter((l) => l.published);
+    if (published.length === 0) return '4.9';
+    
+    let totalRating = 0;
+    let totalReviews = 0;
+    published.forEach((listing) => {
+      const reviews = listing.reviews || [];
+      if (reviews.length > 0) {
+        const rating = reviews.reduce((acc, r) => acc + (r.rating || r.score || 0), 0) / reviews.length;
+        totalRating += rating * reviews.length;
+        totalReviews += reviews.length;
+      }
+    });
+    
+    if (totalReviews === 0) return '4.9';
+    const avg = totalRating / totalReviews;
+    return avg.toFixed(1);
+  }, [listings]);
+  
+  // Get unique cities count
+  const citiesCount = useMemo(() => {
+    const published = listings.filter((l) => l.published);
+    const cities = new Set();
+    published.forEach((listing) => {
+      const city = listing.address?.city || listing.metadata?.city;
+      if (city) cities.add(city);
+    });
+    return Math.max(cities.size, 1);
+  }, [listings]);
+  
   const heroStats = [
-    { label: 'Curated stays', value: `${Math.max(listings.length, 24)}` },
-    { label: 'Average guest rating', value: hasRealResults ? '4.8+' : '4.9' },
-    { label: 'Cities covered', value: `${Math.max(listings.length / 2, 8).toFixed(0)}+` },
+    { label: 'Curated stays', value: `${Math.max(listings.filter((l) => l.published).length, 0)}` },
+    { label: 'Average guest rating', value: `${averageRating}+` },
+    { label: 'Cities covered', value: `${citiesCount}+` },
   ];
 
   function deriveImage(listing) {
@@ -202,27 +218,47 @@ export default function Listings() {
           </div>
         </div>
         <div className={styles.heroShowcase}>
-          {curatedShowcase.slice(0, 3).map((stay) => (
-            <article key={stay.slug} className={styles.showcaseCard}>
-              <div
-                className={styles.showcaseImage}
-                style={{ backgroundImage: `url(${stay.image})` }}
-              />
-              <div className={styles.showcaseBody}>
-                <p className={styles.showcaseLocation}>{stay.location}</p>
-                <h3>{stay.title}</h3>
-                <p className={styles.showcasePrice}>${stay.price} / night</p>
-                <p className={styles.showcaseRating}>
-                  ★ {stay.rating} <span>({stay.reviewsCount} reviews)</span>
-                </p>
-                <div className={styles.showcaseBadges}>
-                  {stay.badges.map((badge) => (
-                    <span key={badge}>{badge}</span>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
+          {topRatedListings.length > 0 ? (
+            topRatedListings.map((listing) => {
+              const image = deriveImage(listing);
+              const location = deriveLocation(listing);
+              const rating = deriveRating(listing);
+              const badges = deriveBadges(listing);
+              const price = listing.price || 0;
+              
+              return (
+                <Link
+                  key={listing.id}
+                  to={`/listing/${listing.id}`}
+                  className={styles.showcaseCard}
+                >
+                  <div
+                    className={styles.showcaseImage}
+                    style={{ backgroundImage: `url(${image})` }}
+                  />
+                  <div className={styles.showcaseBody}>
+                    <p className={styles.showcaseLocation}>{location}</p>
+                    <h3>{listing.title}</h3>
+                    <p className={styles.showcasePrice}>${price} / night</p>
+                    {rating.value ? (
+                      <p className={styles.showcaseRating}>
+                        ★ {rating.value} <span>({rating.count} reviews)</span>
+                      </p>
+                    ) : (
+                      <p className={styles.showcaseRating}>New listing</p>
+                    )}
+                    <div className={styles.showcaseBadges}>
+                      {badges.map((badge) => (
+                        <span key={badge}>{badge}</span>
+                      ))}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })
+          ) : (
+            <p className={styles.noShowcase}>No featured listings available yet. Check back soon!</p>
+          )}
         </div>
       </section>
 
@@ -240,7 +276,7 @@ export default function Listings() {
           <div>
             <p className={styles.gridEyebrow}>All stays</p>
             <h2>
-              Explore {displayCards.length} {hasRealResults ? 'available' : 'sample'} homes worldwide
+              Explore {displayCards.length} available homes worldwide
             </h2>
           </div>
           <button type="button" className={styles.refreshButton} onClick={handleRefresh}>
@@ -308,9 +344,9 @@ export default function Listings() {
           </div>
         )}
 
-        {!hasRealResults && !isLoading && (
-          <p className={styles.mockNotice}>
-            Showing curated Airbrb Collection data to illustrate the new marketplace experience.
+        {displayCards.length === 0 && !isLoading && (
+          <p className={styles.emptyState}>
+            No listings match your search criteria. Try adjusting your filters or check back later for new listings.
           </p>
         )}
       </section>
