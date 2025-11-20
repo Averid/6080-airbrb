@@ -4,6 +4,7 @@ import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import RatingStars from '../components/RatingStars';
 import RatingBreakdown from '../components/RatingBreakdown';
+import SelectableRatingStars from '../components/SelectableRatingStars';
 import Modal from '../components/Modal';
 import styles from './ListingView.module.css';
 
@@ -270,15 +271,14 @@ export default function ListingView() {
                 ))}
               </select>
             )}
-            <input
-              type="number"
-              min="1"
-              max="5"
-              value={review.score}
-              onChange={(e) => setReview({ ...review, score: e.target.value })}
-              aria-label="Score"
-              className={styles.reviewField}
-            />
+            <div className={styles.ratingSelector}>
+              <label className={styles.ratingLabel}>Your rating</label>
+              <SelectableRatingStars
+                value={Number(review.score) || 0}
+                onChange={(score) => setReview({ ...review, score })}
+                disabled={bookingOptions.length === 0}
+              />
+            </div>
             <textarea
               value={review.comment}
               onChange={(e) => setReview({ ...review, comment: e.target.value })}

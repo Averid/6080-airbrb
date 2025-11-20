@@ -363,6 +363,21 @@
   resize: vertical;
 }
 
+.ratingSelector {
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #ebebeb;
+  border-radius: 12px;
+}
+
+.ratingLabel {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #222222;
+  margin-bottom: 12px;
+}
+
 .reviewButton {
   padding: 14px 20px;
   border: none;

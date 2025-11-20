@@ -1,0 +1,57 @@
+.selectableStarsContainer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+}
+
+.starButton {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.starButton:hover:not(:disabled) {
+  transform: scale(1.15);
+}
+
+.starButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.star {
+  width: 24px;
+  height: 24px;
+  display: block;
+  transition: filter 0.15s ease;
+}
+
+.starFilled .star {
+  filter: none;
+}
+
+.starEmpty .star {
+  opacity: 0.3;
+  filter: grayscale(100%) brightness(0.8);
+}
+
+.ratingText {
+  margin-left: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #222222;
+  min-width: 100px;
+}
+
+.ratingText:empty::before {
+  content: 'Click to rate';
+  color: #717171;
+  font-weight: 400;
+}
+
