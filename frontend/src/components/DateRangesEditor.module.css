@@ -167,4 +167,64 @@
     align-items: center;
     gap: 6px;
   }
-    
+  .removeButton:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.5);
+    transform: translateY(-1px);
+  }
+  
+  .emptyState {
+    padding: 32px;
+    text-align: center;
+    background: #f8fafc;
+    border-radius: 16px;
+    border: 1px dashed rgba(148, 163, 184, 0.5);
+    color: #64748b;
+  }
+  
+  .emptyStateIcon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+  
+  .emptyStateText {
+    font-size: 14px;
+    margin: 0;
+    color: #94a3b8;
+  }
+  
+  @media (max-width: 640px) {
+    .inputGroup {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .dateField {
+      min-width: 100%;
+    }
+  
+    .addButton {
+      width: 100%;
+      justify-content: center;
+    }
+  
+    .rangeItem {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+  
+    .rangeContent {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  
+    .removeButton {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+  
+  
+      
