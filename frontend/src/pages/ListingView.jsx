@@ -252,7 +252,7 @@ export default function ListingView() {
           <h3>Leave a review (accepted bookings only)</h3>
           <div className={styles.reviewForm}>
             {bookingOptions.length === 0 ? (
-              <div style={{ fontSize: 14, color: '#c0392b', padding: '12px', background: '#fdecea', borderRadius: '8px' }}>
+              <div className={styles.reviewNotice}>
                 You need an accepted booking for this listing before leaving a review.
               </div>
             ) : (
@@ -260,7 +260,7 @@ export default function ListingView() {
                 value={selectedBooking}
                 onChange={(e) => setSelectedBooking(e.target.value)}
                 aria-label="Select booking"
-                style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '15px' }}
+                className={styles.reviewField}
               >
                 <option value="">Select a booking</option>
                 {bookingOptions.map((b) => (
@@ -270,26 +270,25 @@ export default function ListingView() {
                 ))}
               </select>
             )}
-            <input 
-              type="number" 
-              min="1" 
-              max="5" 
-              value={review.score} 
-              onChange={(e) => setReview({ ...review, score: e.target.value })} 
+            <input
+              type="number"
+              min="1"
+              max="5"
+              value={review.score}
+              onChange={(e) => setReview({ ...review, score: e.target.value })}
               aria-label="Score"
-              style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '15px' }}
+              className={styles.reviewField}
             />
-            <textarea 
-              value={review.comment} 
-              onChange={(e) => setReview({ ...review, comment: e.target.value })} 
+            <textarea
+              value={review.comment}
+              onChange={(e) => setReview({ ...review, comment: e.target.value })}
               placeholder="Write your review..."
-              style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '15px', minHeight: '100px', fontFamily: 'inherit' }}
+              className={`${styles.reviewField} ${styles.reviewTextarea}`}
             />
-            <button 
-              onClick={submitReview} 
+            <button
+              onClick={submitReview}
               disabled={bookingOptions.length === 0}
-              className={styles.bookingButton}
-              style={{ opacity: bookingOptions.length === 0 ? 0.5 : 1 }}
+              className={styles.reviewButton}
             >
               Post review
             </button>
@@ -298,21 +297,45 @@ export default function ListingView() {
       )}
 
       <div className={styles.reviewsList}>
-        <h3>Reviews</h3>
+        <div className={styles.reviewsHeader}>
+          <h3>Reviews</h3>
+          <span className={styles.reviewsCaption}>
+            {reviews.length ? `${reviews.length} stay${reviews.length > 1 ? 's' : ''} shared` : 'No stays shared yet'}
+          </span>
+        </div>
         {reviews.length === 0 ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#717171' }}>
+          <div className={styles.reviewsEmpty}>
             No reviews yet. Be the first to review this property!
           </div>
         ) : (
-          reviews.map((r, i) => (
-            <div key={i} className={styles.reviewItem}>
-              <div className={styles.reviewHeader}>
-                <span className={styles.reviewRating}>{r.rating || r.score}/5</span>
-                <span className={styles.reviewAuthor}>— {r.author || 'Anonymous'}</span>
+          reviews.map((r, i) => {
+            const authorName = (r.author && r.author.trim()) ? r.author.trim() : 'Anonymous';
+            const initials =
+              authorName
+                .split(' ')
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0]?.toUpperCase())
+                .join('') || 'A';
+            const rawScore = Number(r.rating ?? r.score ?? 0);
+            const score = Number.isFinite(rawScore) ? (Number.isInteger(rawScore) ? rawScore : rawScore.toFixed(1)) : '-';
+            const comment = r.comment || r.text || 'No comment provided.';
+            return (
+              <div key={`${authorName}-${i}`} className={styles.reviewItem}>
+                <div className={styles.reviewHeader}>
+                  <div className={styles.reviewAvatar}>{initials}</div>
+                  <div>
+                    <div className={styles.reviewAuthor}>{authorName}</div>
+                    <div className={styles.reviewMeta}>
+                      <span className={styles.reviewRatingBadge}>{score}/5</span>
+                      <span className={styles.reviewSubtitle}>Verified stay</span>
+                    </div>
+                  </div>
+                </div>
+                <div className={styles.reviewText}>{comment}</div>
               </div>
-              <div className={styles.reviewText}>{r.comment || r.text}</div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
       <Modal open={showModal} onClose={() => setShowModal(false)} title="Booking confirmed">
