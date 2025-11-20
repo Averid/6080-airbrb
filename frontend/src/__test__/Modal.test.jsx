@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import Modal from '../components/Modal';
@@ -116,18 +116,26 @@ describe('Modal Component', () => {
   });
 
   // Test focus management - close button should be focused when modal opens
-  test('focuses close button when modal opens', () => {
-    render(
+  test('focuses close button when modal opens', async () => {
+    const { rerender } = render(
+      <Modal open={false} onClose={mockOnClose} title="Test Modal">
+        <p>Modal content</p>
+      </Modal>
+    );
+    
+    // Open modal
+    rerender(
       <Modal open={true} onClose={mockOnClose} title="Test Modal">
         <p>Modal content</p>
       </Modal>
     );
     
     const closeButton = screen.getByRole('button', { name: /Close dialog/i });
-    // Use setTimeout to wait for focus to be set
-    setTimeout(() => {
+    
+    // Wait for focus to be set (Modal uses setTimeout with 0 delay)
+    await waitFor(() => {
       expect(closeButton).toHaveFocus();
-    }, 0);
+    }, { timeout: 100 });
   });
 
   // Test modal renders without title
