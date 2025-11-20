@@ -26,7 +26,7 @@ export default function SelectableRatingStars({ value = 0, onChange, disabled = 
 
   return (
     <div 
-      className={styles.selectableStarsContainer}
+      className={`${styles.selectableStarsContainer} ${disabled ? styles.disabled : ''}`}
       onMouseLeave={handleMouseLeave}
       aria-label={`Rating ${value} out of 5`}
     >
@@ -47,7 +47,10 @@ export default function SelectableRatingStars({ value = 0, onChange, disabled = 
         );
       })}
       <span className={styles.ratingText}>
-        {value > 0 ? `${value} / 5` : 'Click to rate'}
+        {disabled 
+          ? (value > 0 ? `${value} / 5` : 'Select a booking first')
+          : (value > 0 ? `${value} / 5` : 'Click to rate')
+        }
       </span>
     </div>
   );

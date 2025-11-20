@@ -5,6 +5,10 @@
   padding: 8px 0;
 }
 
+.selectableStarsContainer.disabled {
+  opacity: 0.6;
+}
+
 .starButton {
   background: none;
   border: none;
