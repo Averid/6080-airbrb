@@ -8,8 +8,11 @@ test('chips appear and can be cleared', () => {
   const handleChange = vi.fn();
   const handleSearch = vi.fn();
   render(<SearchFilters value={state} onChange={handleChange} onSearch={handleSearch} />);
-  expect(screen.getByText(/Query: Sydney/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: /clear/i }));
+  // Chip text format is "Search · Sydney" not "Query: Sydney"
+  expect(screen.getByText(/Search · Sydney/i)).toBeInTheDocument();
+  expect(screen.getByText(/Min \$100/i)).toBeInTheDocument();
+  expect(screen.getByText(/Max \$300/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Clear/i }));
   expect(handleSearch).toHaveBeenCalled();
 });
 

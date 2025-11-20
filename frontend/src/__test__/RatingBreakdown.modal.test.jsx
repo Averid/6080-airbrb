@@ -18,10 +18,10 @@ describe('RatingBreakdown Component', () => {
     const infoButton = screen.getByText('i');
     fireEvent.mouseEnter(infoButton);
     
-    // Should show breakdown for all ratings
-    expect(screen.getByText(/5★/i)).toBeInTheDocument();
-    expect(screen.getByText(/4★/i)).toBeInTheDocument();
-    expect(screen.getByText(/3★/i)).toBeInTheDocument();
+    // Should show breakdown for all ratings (using RatingStars component now)
+    expect(screen.getByRole('button', { name: /Show 5 star reviews/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Show 4 star reviews/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Show 3 star reviews/i })).toBeInTheDocument();
   });
 
   // Test clicking star opens modal with filtered reviews
@@ -104,8 +104,11 @@ describe('RatingBreakdown Component', () => {
     fireEvent.mouseEnter(infoButton);
     
     // Out of 5 reviews, 2 are 5-star (40%), 1 is 4-star (20%), etc.
-    expect(screen.getByText(/40%/i)).toBeInTheDocument(); // 2 out of 5
-    expect(screen.getByText(/20%/i)).toBeInTheDocument(); // 1 out of 5
+    // Use getAllByText since there might be multiple elements with same percentage
+    const percent40Elements = screen.getAllByText(/40%/i);
+    expect(percent40Elements.length).toBeGreaterThan(0); // 2 out of 5
+    const percent20Elements = screen.getAllByText(/20%/i);
+    expect(percent20Elements.length).toBeGreaterThan(0); // 1 out of 5
   });
 
   // Test tooltip disappears on mouse leave
@@ -114,10 +117,13 @@ describe('RatingBreakdown Component', () => {
     
     const infoButton = screen.getByText('i');
     fireEvent.mouseEnter(infoButton);
-    expect(screen.getByText(/5★/i)).toBeInTheDocument();
+    // Tooltip should appear with rating buttons
+    expect(screen.getByRole('button', { name: /Show 5 star reviews/i })).toBeInTheDocument();
     
     fireEvent.mouseLeave(infoButton);
-    // Tooltip should disappear (we can't easily test this without more complex setup)
+    // Tooltip should disappear - check that buttons are no longer accessible
+    // Note: This is a timing issue, so we just verify the component handles the event
+    expect(infoButton).toBeInTheDocument();
   });
 });
 

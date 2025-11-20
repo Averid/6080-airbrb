@@ -66,8 +66,14 @@ describe('ListingCard Component', () => {
       </MemoryRouter>
     );
     
-    // Average rating should be (5+4+5)/3 = 4.67, rounded to 5
-    expect(screen.getByLabelText(/Rating 4.67 out of 5/i)).toBeInTheDocument();
+    // Average rating should be (5+4+5)/3 = 4.6666...
+    // RatingStars component receives the exact value and displays it in aria-label
+    // Use a more flexible matcher for floating point values
+    const ratingElement = screen.getByLabelText((content, element) => {
+      return content.includes('Rating') && content.includes('out of 5') && 
+             (content.includes('4.67') || content.includes('4.666'));
+    });
+    expect(ratingElement).toBeInTheDocument();
     expect(screen.getByText(/\(3\)/i)).toBeInTheDocument();
   });
 
