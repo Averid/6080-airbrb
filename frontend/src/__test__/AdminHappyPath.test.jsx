@@ -163,3 +163,73 @@ describe('Admin Happy Path - Complete Workflow', () => {
     });
 
  
+   // Step 5: Unpublish a listing successfully
+   api.unpublishListing.mockResolvedValueOnce({});
+    
+   const unpublishButton = screen.getByText(/Unpublish/i) || screen.getByRole('button', { name: /Unpublish/i });
+   if (unpublishButton) {
+     fireEvent.click(unpublishButton);
+   }
+
+   await waitFor(() => {
+     expect(api.unpublishListing).toHaveBeenCalled();
+   });
+
+   // Step 6: Make a booking successfully
+   api.createBooking.mockResolvedValueOnce({ bookingId: 'booking-1' });
+   
+   // Navigate to listing view
+   const listingLink = screen.getByText(mockListing.title);
+   if (listingLink) {
+     fireEvent.click(listingLink);
+   }
+
+   // Select dates and make booking
+   await waitFor(() => {
+     const startDateInput = screen.getByLabelText(/Start date/i);
+     const endDateInput = screen.getByLabelText(/End date/i);
+     
+     if (startDateInput && endDateInput) {
+       fireEvent.change(startDateInput, { target: { value: '2024-12-01' } });
+       fireEvent.change(endDateInput, { target: { value: '2024-12-05' } });
+       
+       const confirmButton = screen.getByRole('button', { name: /Confirm booking/i });
+       if (confirmButton) {
+         fireEvent.click(confirmButton);
+       }
+     }
+   });
+
+   await waitFor(() => {
+     expect(api.createBooking).toHaveBeenCalled();
+   });
+
+   // Step 7: Logout successfully
+   api.logout.mockResolvedValueOnce({});
+   
+   const logoutButton = screen.getByRole('button', { name: /Logout/i });
+   fireEvent.click(logoutButton);
+
+   await waitFor(() => {
+     expect(api.logout).toHaveBeenCalled();
+     expect(screen.getByText(/Login/i)).toBeInTheDocument();
+   });
+
+   // Step 8: Log back into the application successfully
+   api.login.mockResolvedValueOnce({ token: mockUser.token, user: mockUser });
+   
+   fireEvent.change(screen.getByLabelText(/^Email$/i), { target: { value: mockUser.email } });
+   fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: mockUser.password } });
+   
+   const loginButton = screen.getByRole('button', { name: /Login/i });
+   fireEvent.click(loginButton);
+
+   await waitFor(() => {
+     expect(api.login).toHaveBeenCalledWith({
+       email: mockUser.email,
+       password: mockUser.password,
+     });
+     expect(screen.getByText(/My Hosted Listings/i)).toBeInTheDocument();
+   });
+ });
+});
