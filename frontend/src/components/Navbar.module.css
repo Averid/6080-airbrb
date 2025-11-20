@@ -1,0 +1,52 @@
+.navbar {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  align-items: center;
+}
+
+.logo {
+  font-weight: bold;
+  text-decoration: none;
+  color: #222;
+  font-size: 18px;
+  transition: color 0.2s ease;
+}
+
+.logo:hover {
+  color: #FF385C;
+}
+
+.navLink {
+  text-decoration: none;
+  color: #222;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  position: relative;
+}
+
+.navLink:hover {
+  color: #FF385C;
+  background-color: rgba(255, 56, 92, 0.05);
+}
+
+.navLinkActive {
+  color: #FF385C;
+  background-color: rgba(255, 56, 92, 0.1);
+  font-weight: 600;
+}
+
+.navLinkActive:hover {
+  background-color: rgba(255, 56, 92, 0.15);
+}
+
+.rightSection {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
