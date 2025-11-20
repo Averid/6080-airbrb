@@ -194,4 +194,85 @@
     letter-spacing: 0.05em;
     margin: 0 0 12px;
   }
+
+  .summaryList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .summaryItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+  }
+  
+  .summaryItemText {
+    font-size: 14px;
+    color: #0f172a;
+    font-weight: 500;
+  }
+  
+  .summaryItemBadge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.15);
+    color: #15803d;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .emptyState {
+    padding: 40px;
+    text-align: center;
+    background: #f8fafc;
+    border-radius: 16px;
+    border: 1px dashed rgba(148, 163, 184, 0.5);
+    color: #64748b;
+  }
+  
+  .emptyStateIcon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+  
+  .emptyStateText {
+    font-size: 15px;
+    margin: 0;
+  }
+  
+  @media (max-width: 768px) {
+    .page {
+      padding: 32px 16px 64px;
+    }
+  
+    .contentCard {
+      padding: 24px;
+    }
+  
+    .actionsBar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .actionButtons {
+      flex-direction: column;
+    }
+  
+    .publishButton,
+    .cancelButton {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+  
+  
   
