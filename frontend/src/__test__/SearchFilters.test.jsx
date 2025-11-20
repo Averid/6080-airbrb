@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
 import SearchFilters from '../components/SearchFilters';
  
 test('chips appear and can be cleared', () => {
