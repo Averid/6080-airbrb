@@ -1,0 +1,18 @@
+.starsContainer {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.star {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.starEmpty {
+  opacity: 0.25;
+  filter: grayscale(100%) brightness(0.8);
+}
+

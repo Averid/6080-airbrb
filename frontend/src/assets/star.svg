@@ -1,0 +1,10 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yellow star icon">
+  <path
+    d="M32 6l7.47 15.14 16.73 2.43-12.1 11.8 2.86 16.63L32 43.88 17.04 52l2.86-16.63-12.1-11.8 16.73-2.43L32 6z"
+    fill="#FFC107"
+    stroke="#E0A800"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+</svg>
+

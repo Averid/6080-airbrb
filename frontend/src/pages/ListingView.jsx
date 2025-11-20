@@ -327,7 +327,7 @@ export default function ListingView() {
                   <div>
                     <div className={styles.reviewAuthor}>{authorName}</div>
                     <div className={styles.reviewMeta}>
-                      <span className={styles.reviewRatingBadge}>{score}/5</span>
+                      <RatingStars value={rawScore} />
                       <span className={styles.reviewSubtitle}>Verified stay</span>
                     </div>
                   </div>
