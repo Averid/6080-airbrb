@@ -69,6 +69,30 @@ export default function ListingView() {
       })
       .filter(Boolean);
   }, [listing]);
+
+  // Calculate min and max dates from availability ranges
+  const dateLimits = useMemo(() => {
+    if (availabilityRanges.length === 0) {
+      return { min: '', max: '' };
+    }
+    const allStarts = availabilityRanges.map(r => r.start);
+    const allEnds = availabilityRanges.map(r => r.end);
+    const minDate = new Date(Math.min(...allStarts.map(d => d.getTime())));
+    const maxDate = new Date(Math.max(...allEnds.map(d => d.getTime())));
+    
+    // Format as YYYY-MM-DD for input[type="date"]
+    const formatDate = (date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+    
+    return {
+      min: formatDate(minDate),
+      max: formatDate(maxDate),
+    };
+  }, [availabilityRanges]);
   const startDateObj = startDate ? new Date(startDate) : null;
   const endDateObj = endDate ? new Date(endDate) : null;
   const startInRange = startDateObj
@@ -264,6 +288,9 @@ export default function ListingView() {
               value={startDate}
               onChange={(e) => { setStartDate(e.target.value); setStartTouched(true); }}
               onBlur={() => setStartTouched(true)}
+              min={availabilityRanges.length > 0 ? dateLimits.min : undefined}
+              max={availabilityRanges.length > 0 ? dateLimits.max : undefined}
+              disabled={availabilityRanges.length === 0}
               className={`${styles.dateInput} ${startTouched && startDate ? (startInRange ? styles.valid : styles.invalid) : ''}`}
             />
             <input
@@ -272,6 +299,9 @@ export default function ListingView() {
               value={endDate}
               onChange={(e) => { setEndDate(e.target.value); setEndTouched(true); }}
               onBlur={() => setEndTouched(true)}
+              min={startDate || (availabilityRanges.length > 0 ? dateLimits.min : undefined)}
+              max={availabilityRanges.length > 0 ? dateLimits.max : undefined}
+              disabled={availabilityRanges.length === 0}
               className={`${styles.dateInput} ${endTouched && endDate ? (endInRange && rangeValid ? styles.valid : styles.invalid) : ''}`}
             />
           </div>

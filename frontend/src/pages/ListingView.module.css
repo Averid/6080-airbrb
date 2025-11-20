@@ -278,6 +278,14 @@
   background: #fafafa;
 }
 
+/* Style for date input calendar picker */
+.dateInput[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1;
+}
+
+/* Browser will automatically gray out dates outside min/max range in the calendar picker */
+
 .dateValidationMessage {
   font-size: 14px;
   padding: 10px 12px;
