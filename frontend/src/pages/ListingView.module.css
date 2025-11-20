@@ -132,6 +132,15 @@
   border-radius: 20px;
   font-size: 14px;
   color: #222222;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.amenityIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
 .bedroomInfo {

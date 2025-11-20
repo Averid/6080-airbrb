@@ -9,6 +9,10 @@ import Modal from '../components/Modal';
 import bedroomIcon from '../assets/bedroom.svg';
 import bedIcon from '../assets/bed.svg';
 import bathroomIcon from '../assets/bathroom.svg';
+import wifiIcon from '../assets/wifi.svg';
+import airconditioningIcon from '../assets/airconditioning.svg';
+import kitchenIcon from '../assets/kitchen.svg';
+import harbourviewIcon from '../assets/harbourview.svg';
 import styles from './ListingView.module.css';
 
 export default function ListingView() {
@@ -150,6 +154,24 @@ export default function ListingView() {
   const reviews = listing.reviews || [];
   const rating = reviews.length ? reviews.reduce((a, r) => a + (r.rating || r.score || 0), 0) / reviews.length : 0;
 
+  // 设施图标映射
+  const getAmenityIcon = (amenity) => {
+    const amenityLower = amenity.toLowerCase();
+    if (amenityLower.includes('wifi') || amenityLower.includes('wi-fi') || amenityLower === 'wi-fi') {
+      return wifiIcon;
+    }
+    if (amenityLower.includes('air conditioning') || amenityLower.includes('airconditioning') || amenityLower.includes('ac')) {
+      return airconditioningIcon;
+    }
+    if (amenityLower.includes('kitchen')) {
+      return kitchenIcon;
+    }
+    if (amenityLower.includes('harbour view') || amenityLower.includes('harbor view') || amenityLower.includes('harbourview')) {
+      return harbourviewIcon;
+    }
+    return null;
+  };
+
   return (
     <div className={styles.page}>
       {error && <div role="alert" className={styles.error}>{error}</div>}
@@ -200,9 +222,15 @@ export default function ListingView() {
           <div className={styles.amenitiesSection}>
             <div className={styles.amenitiesTitle}>Amenities</div>
             <div className={styles.amenitiesList}>
-              {listing.amenities.map((amenity, i) => (
-                <span key={i} className={styles.amenityTag}>{amenity}</span>
-              ))}
+              {listing.amenities.map((amenity, i) => {
+                const icon = getAmenityIcon(amenity);
+                return (
+                  <span key={i} className={styles.amenityTag}>
+                    {icon && <img src={icon} alt="" className={styles.amenityIcon} />}
+                    {amenity}
+                  </span>
+                );
+              })}
             </div>
           </div>
         )}

@@ -1,0 +1,30 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wi-Fi icon">
+  <!-- Wi-Fi信号波 -->
+  <path
+    d="M32 16 Q20 16 12 24 Q4 32 4 44"
+    fill="none"
+    stroke="#FF385C"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M32 24 Q24 24 18 30 Q12 36 12 44"
+    fill="none"
+    stroke="#FF385C"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M32 32 Q28 32 26 34 Q24 36 24 44"
+    fill="none"
+    stroke="#FF385C"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- 中心点 -->
+  <circle cx="32" cy="44" r="4" fill="#FF385C"/>
+</svg>
+
