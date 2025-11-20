@@ -97,27 +97,37 @@ export default function Listings() {
   
   // Get top-rated listings for hero showcase
   const topRatedListings = useMemo(() => {
-    const published = listings.filter((l) => l.published);
+    // Filter published listings
+    const published = listings.filter((l) => l.published === true);
     if (published.length === 0) return [];
     
     // Calculate rating for each listing
     const withRatings = published.map((listing) => {
       const reviews = listing.reviews || [];
-      const rating = reviews.length
+      const rating = reviews.length > 0
         ? reviews.reduce((acc, r) => acc + (r.rating || r.score || 0), 0) / reviews.length
         : 0;
       return { ...listing, calculatedRating: rating, reviewsCount: reviews.length };
     });
     
-    // Sort by rating (highest first), then by number of reviews
+    // Sort by rating (highest first, but prioritize listings with reviews), then by number of reviews
     const sorted = [...withRatings].sort((a, b) => {
-      if (b.calculatedRating !== a.calculatedRating) {
-        return b.calculatedRating - a.calculatedRating;
+      // Prioritize listings with reviews over those without
+      if ((a.reviewsCount > 0) !== (b.reviewsCount > 0)) {
+        return (b.reviewsCount > 0) ? 1 : -1;
       }
-      return b.reviewsCount - a.reviewsCount;
+      // If both have reviews, sort by rating
+      if (a.reviewsCount > 0 && b.reviewsCount > 0) {
+        if (b.calculatedRating !== a.calculatedRating) {
+          return b.calculatedRating - a.calculatedRating;
+        }
+        return b.reviewsCount - a.reviewsCount;
+      }
+      // If neither has reviews, sort by posted date or keep original order
+      return 0;
     });
     
-    // Return top 3 highest rated listings
+    // Return top 3 highest rated listings (or first 3 if no ratings)
     return sorted.slice(0, 3);
   }, [listings]);
   
