@@ -311,66 +311,176 @@
     opacity: 0.6;
   }
   
-  .reviewSection {
-    margin-top: 32px;
-    padding: 24px;
-    background: #ffffff;
-    border: 1px solid #ebebeb;
-    border-radius: 16px;
-    max-width: 600px;
-  }
-  
-  .reviewSection h3 {
-    margin: 0 0 16px;
-    font-size: 20px;
-    color: #222222;
-  }
-  
-  .reviewForm {
-    display: grid;
-    gap: 12px;
-  }
-  
-  .reviewsList {
-    margin-top: 32px;
-  }
-  
-  .reviewsList h3 {
-    margin: 0 0 16px;
-    font-size: 24px;
-    color: #222222;
-  }
-  
-  .reviewItem {
-    padding: 16px 0;
-    border-top: 1px solid #ebebeb;
-  }
-  
-  .reviewItem:first-child {
-    border-top: none;
-  }
-  
-  .reviewHeader {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  
-  .reviewRating {
-    font-weight: 600;
-    color: #222222;
-  }
-  
-  .reviewAuthor {
-    color: #717171;
-    font-size: 14px;
-  }
-  
-  .reviewText {
-    color: #222222;
-    line-height: 1.5;
-  }
+.reviewSection {
+  margin-top: 32px;
+  padding: 28px;
+  background: linear-gradient(135deg, rgba(255, 56, 92, 0.08), rgba(255, 56, 92, 0.02));
+  border: 1px solid rgba(255, 56, 92, 0.2);
+  border-radius: 20px;
+  max-width: 640px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.reviewSection h3 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  color: #222222;
+}
+
+.reviewForm {
+  display: grid;
+  gap: 14px;
+}
+
+.reviewNotice {
+  font-size: 14px;
+  color: #c0392b;
+  padding: 12px 14px;
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  border-radius: 10px;
+}
+
+.reviewField {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #dddddd;
+  font-size: 15px;
+  font-family: inherit;
+  color: #222222;
+  background: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.reviewField:focus {
+  outline: none;
+  border-color: #ff385c;
+  box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.15);
+}
+
+.reviewTextarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.reviewButton {
+  padding: 14px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #fff;
+  background: linear-gradient(135deg, #ff385c, #e61e4d);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.reviewButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(230, 30, 77, 0.3);
+}
+
+.reviewButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.reviewsList {
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reviewsHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reviewsList h3 {
+  margin: 0;
+  font-size: 24px;
+  color: #222222;
+}
+
+.reviewsCaption {
+  color: #717171;
+  font-size: 14px;
+}
+
+.reviewsEmpty {
+  padding: 28px;
+  text-align: center;
+  border: 1px dashed #dddddd;
+  border-radius: 16px;
+  color: #717171;
+  background: #fafafa;
+}
+
+.reviewItem {
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid #ebebeb;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.reviewHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.reviewAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff1f4;
+  color: #ff385c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.reviewAuthor {
+  font-weight: 600;
+  color: #222222;
+  font-size: 16px;
+}
+
+.reviewMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.reviewRatingBadge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 56, 92, 0.12);
+  color: #ff385c;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.reviewSubtitle {
+  font-size: 13px;
+  color: #717171;
+}
+
+.reviewText {
+  color: #222222;
+  line-height: 1.6;
+  font-size: 15px;
+}
   
   @media (max-width: 768px) {
     .dateInputGroup {
