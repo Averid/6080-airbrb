@@ -83,11 +83,6 @@ export default function Login() {
             />
           </label>
 
-          <div className={styles.extra}>
-            <label>
-              <input type="checkbox" /> Remember me
-            </label>
-          </div>
 
           <button type="submit" className={styles.submit}>
             Sign in
