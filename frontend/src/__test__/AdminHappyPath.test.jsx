@@ -23,19 +23,6 @@ vi.mock('../api', () => ({
   },
 }));
 
-// Mock AuthContext to simulate logged in state
-vi.mock('../context/AuthContext', async () => {
-  const actual = await vi.importActual('../context/AuthContext');
-  return {
-    ...actual,
-    useAuth: vi.fn(() => ({
-      user: { email: 'admin@test.com', name: 'Admin User' },
-      login: vi.fn(),
-      logout: vi.fn(),
-    })),
-  };
-});
-
 describe('Admin Happy Path - API Workflow', () => {
   const mockUser = {
     email: 'admin@test.com',
@@ -62,7 +49,7 @@ describe('Admin Happy Path - API Workflow', () => {
     // Step 1: Register successfully
     api.register.mockResolvedValueOnce({ token: mockUser.token, user: mockUser });
     
-    render(
+    const { unmount } = render(
       <MemoryRouter>
         <AuthProvider>
           <Register />
@@ -70,11 +57,20 @@ describe('Admin Happy Path - API Workflow', () => {
       </MemoryRouter>
     );
 
-    fireEvent.change(screen.getByLabelText(/Name/i), { target: { value: mockUser.name } });
-    fireEvent.change(screen.getByLabelText(/^Email$/i), { target: { value: mockUser.email } });
-    fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: mockUser.password } });
-    fireEvent.change(screen.getByLabelText(/Confirm password/i), { target: { value: mockUser.password } });
-    fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+    // Fill registration form - use correct label text
+    const regNameInput = screen.getByLabelText(/Full name/i);
+    const regEmailInput = screen.getByLabelText(/^Email$/i);
+    const regPasswordInput = screen.getByLabelText(/^Password$/i);
+    const regConfirmInput = screen.getByLabelText(/Confirm password/i);
+    
+    fireEvent.change(regNameInput, { target: { value: mockUser.name } });
+    fireEvent.change(regEmailInput, { target: { value: mockUser.email } });
+    fireEvent.change(regPasswordInput, { target: { value: mockUser.password } });
+    fireEvent.change(regConfirmInput, { target: { value: mockUser.password } });
+    
+    // Submit the form by submitting the form element
+    const regForm = regNameInput.closest('form');
+    fireEvent.submit(regForm);
 
     await waitFor(() => {
       expect(api.register).toHaveBeenCalledWith({
@@ -94,12 +90,11 @@ describe('Admin Happy Path - API Workflow', () => {
     expect(api.logout).toBeDefined();
     expect(api.login).toBeDefined();
 
-    // Test login flow
-    api.login.mockResolvedValueOnce({ token: mockUser.token, user: mockUser });
+    // Test login flow - unmount Register and render Login
+    unmount();
+    api.login.mockResolvedValueOnce({ token: mockUser.token, name: mockUser.name });
     
-    // Navigate to login (in real E2E, this would be done via routing)
-    // For now, we test the login component directly
-    const { rerender } = render(
+    render(
       <MemoryRouter>
         <AuthProvider>
           <Login />
@@ -107,9 +102,15 @@ describe('Admin Happy Path - API Workflow', () => {
       </MemoryRouter>
     );
 
-    fireEvent.change(screen.getByLabelText(/^Email$/i), { target: { value: mockUser.email } });
-    fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: mockUser.password } });
-    fireEvent.click(screen.getByRole('button', { name: /Login/i }));
+    const loginEmailInput = screen.getByLabelText(/^Email$/i);
+    const loginPasswordInput = screen.getByLabelText(/^Password$/i);
+    
+    fireEvent.change(loginEmailInput, { target: { value: mockUser.email } });
+    fireEvent.change(loginPasswordInput, { target: { value: mockUser.password } });
+    
+    // Submit the form
+    const loginForm = loginEmailInput.closest('form');
+    fireEvent.submit(loginForm);
 
     await waitFor(() => {
       expect(api.login).toHaveBeenCalledWith({
