@@ -1,0 +1,31 @@
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <!-- Simplified house for 16x16 favicon -->
+  <path
+    d="M8 2L2 8v6h4V10h4v4h4V8L8 2z"
+    fill="#FF385C"
+  />
+  <!-- Door -->
+  <rect
+    x="6.5"
+    y="9"
+    width="3"
+    height="5"
+    fill="#FFFFFF"
+  />
+  <!-- Windows -->
+  <rect
+    x="3.5"
+    y="7.5"
+    width="2"
+    height="2"
+    fill="#FFFFFF"
+  />
+  <rect
+    x="10.5"
+    y="7.5"
+    width="2"
+    height="2"
+    fill="#FFFFFF"
+  />
+</svg>
+
