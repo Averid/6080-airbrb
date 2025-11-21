@@ -87,6 +87,18 @@
   display: inline-block;
 }
 
+.priceDisplay {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.priceSubtitle {
+  font-size: 13px;
+  color: #717171;
+  font-weight: 400;
+}
+
 .typeBadge {
   display: inline-block;
   padding: 10px 18px;

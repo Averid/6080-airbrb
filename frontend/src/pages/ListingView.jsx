@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import RatingStars from '../components/RatingStars';
@@ -17,6 +17,7 @@ import styles from './ListingView.module.css';
 
 export default function ListingView() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const [listing, setListing] = useState(null);
   const [error, setError] = useState('');
@@ -29,6 +30,11 @@ export default function ListingView() {
   const [review, setReview] = useState({ score: 5, comment: '' });
   const [bookingOptions, setBookingOptions] = useState([]);
   const [selectedBooking, setSelectedBooking] = useState('');
+
+  // Get search date range from URL params (if user came from search with date filter)
+  const searchStartDate = searchParams.get('startDate');
+  const searchEndDate = searchParams.get('endDate');
+  const hasSearchDateRange = searchStartDate && searchEndDate;
 
   useEffect(() => {
     (async () => {
@@ -178,6 +184,28 @@ export default function ListingView() {
   const reviews = listing.reviews || [];
   const rating = reviews.length ? reviews.reduce((a, r) => a + (r.rating || r.score || 0), 0) / reviews.length : 0;
 
+  // Calculate price display based on search date range
+  const priceDisplay = useMemo(() => {
+    if (hasSearchDateRange && listing) {
+      const start = new Date(searchStartDate);
+      const end = new Date(searchEndDate);
+      if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end > start) {
+        const nights = Math.ceil((end - start) / 86400000);
+        const totalPrice = nights * Number(listing.price || 0);
+        return {
+          label: 'Price per stay',
+          value: `$${totalPrice}`,
+          subtitle: `${nights} night${nights !== 1 ? 's' : ''} × $${listing.price}/night`,
+        };
+      }
+    }
+    return {
+      label: 'Price per night',
+      value: `$${listing?.price || 0}/night`,
+      subtitle: null,
+    };
+  }, [hasSearchDateRange, searchStartDate, searchEndDate, listing]);
+
   // 设施图标映射
   const getAmenityIcon = (amenity) => {
     const amenityLower = amenity.toLowerCase();
@@ -210,8 +238,13 @@ export default function ListingView() {
             <span className={styles.typeBadge}>{listing.type}</span>
           </div>
           <div className={styles.infoItem}>
-            <span className={styles.infoLabel}>Price per night</span>
-            <span className={`${styles.infoValue} ${styles.priceHighlight}`}>${listing.price}/night</span>
+            <span className={styles.infoLabel}>{priceDisplay.label}</span>
+            <div className={styles.priceDisplay}>
+              <span className={`${styles.infoValue} ${styles.priceHighlight}`}>{priceDisplay.value}</span>
+              {priceDisplay.subtitle && (
+                <span className={styles.priceSubtitle}>{priceDisplay.subtitle}</span>
+              )}
+            </div>
           </div>
           <div className={styles.infoItem}>
             <span className={styles.infoLabel}>

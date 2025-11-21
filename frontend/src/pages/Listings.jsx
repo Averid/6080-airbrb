@@ -236,10 +236,15 @@ export default function Listings() {
               const badges = deriveBadges(listing);
               const price = listing.price || 0;
               
+              // Build URL with search date params if available
+              const showcaseUrl = filters.startDate && filters.endDate
+                ? `/listing/${listing.id}?startDate=${filters.startDate}&endDate=${filters.endDate}`
+                : `/listing/${listing.id}`;
+
               return (
                 <Link
                   key={listing.id}
-                  to={`/listing/${listing.id}`}
+                  to={showcaseUrl}
                   className={styles.showcaseCard}
                 >
                   <div
@@ -341,8 +346,15 @@ export default function Listings() {
                 </>
               );
 
+              // Build URL with search date params if available
+              const listingUrl = listing.id
+                ? filters.startDate && filters.endDate
+                  ? `/listing/${listing.id}?startDate=${filters.startDate}&endDate=${filters.endDate}`
+                  : `/listing/${listing.id}`
+                : null;
+
               return listing.id ? (
-                <Link key={listing.id} to={`/listing/${listing.id}`} className={styles.card}>
+                <Link key={listing.id} to={listingUrl} className={styles.card}>
                   {cardContent}
                 </Link>
               ) : (
