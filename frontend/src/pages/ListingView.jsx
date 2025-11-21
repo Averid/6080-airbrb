@@ -178,15 +178,27 @@ export default function ListingView() {
     }
   }
 
-  if (!listing) return <div className={styles.page}>Loading...</div>;
+  const photos = useMemo(() => {
+    if (!listing) return [];
+    return [listing.thumbnail, ...(listing.images || [])].filter(Boolean);
+  }, [listing]);
 
-  const photos = [listing.thumbnail, ...(listing.images || [])].filter(Boolean);
-  const reviews = listing.reviews || [];
-  const rating = reviews.length ? reviews.reduce((a, r) => a + (r.rating || r.score || 0), 0) / reviews.length : 0;
+  const reviews = useMemo(() => listing?.reviews || [], [listing]);
+  const rating = useMemo(() => {
+    if (!reviews.length) return 0;
+    return reviews.reduce((a, r) => a + (r.rating || r.score || 0), 0) / reviews.length;
+  }, [reviews]);
 
   // Calculate price display based on search date range
   const priceDisplay = useMemo(() => {
-    if (hasSearchDateRange && listing) {
+    if (!listing) {
+      return {
+        label: 'Price per night',
+        value: '$0/night',
+        subtitle: null,
+      };
+    }
+    if (hasSearchDateRange) {
       const start = new Date(searchStartDate);
       const end = new Date(searchEndDate);
       if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end > start) {
@@ -201,10 +213,12 @@ export default function ListingView() {
     }
     return {
       label: 'Price per night',
-      value: `$${listing?.price || 0}/night`,
+      value: `$${listing.price || 0}/night`,
       subtitle: null,
     };
   }, [hasSearchDateRange, searchStartDate, searchEndDate, listing]);
+
+  if (!listing) return <div className={styles.page}>Loading...</div>;
 
   // 设施图标映射
   const getAmenityIcon = (amenity) => {
