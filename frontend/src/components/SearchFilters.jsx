@@ -146,10 +146,12 @@ export default function SearchFilters({ value = {}, onChange, onSearch }) {
                 type="button"
                 onClick={() => {
                   if (c.k === 'date') {
+                    // eslint-disable-next-line no-unused-vars
                     const { startDate, endDate, ...rest } = value;
                     onChange(rest);
                   } else {
-                    const { [c.k]: _, ...rest } = value;
+                    // eslint-disable-next-line no-unused-vars
+                    const { [c.k]: removed, ...rest } = value;
                     onChange(rest);
                   }
                   onSearch?.();

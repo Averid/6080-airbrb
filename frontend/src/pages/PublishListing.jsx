@@ -36,13 +36,6 @@ export default function PublishListing() {
     }, 0);
   }, [availability]);
 
-  // Format date for display
-  const formatDate = (dateString) => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-  };
-
   async function onPublish() {
     if (!availability.length) {
       setError('Please add at least one availability range before publishing.');

@@ -435,7 +435,6 @@ export default function ListingView() {
                 .map((part) => part[0]?.toUpperCase())
                 .join('') || 'A';
             const rawScore = Number(r.rating ?? r.score ?? 0);
-            const score = Number.isFinite(rawScore) ? (Number.isInteger(rawScore) ? rawScore : rawScore.toFixed(1)) : '-';
             const comment = r.comment || r.text || 'No comment provided.';
             return (
               <div key={`${authorName}-${i}`} className={styles.reviewItem}>

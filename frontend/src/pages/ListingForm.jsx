@@ -294,7 +294,7 @@ export default function ListingForm({ mode }) {
                   />
                 </div>
               </div>
-      </fieldset>
+            </fieldset>
           </section>
 
           {/* Images & Amenities */}
@@ -346,7 +346,7 @@ export default function ListingForm({ mode }) {
                     )
                   }
                 />
-      </div>
+              </div>
 
               <div className={`${styles.field} ${styles.fieldFull}`}>
                 <label className={styles.label}>

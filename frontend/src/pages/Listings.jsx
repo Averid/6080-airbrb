@@ -92,7 +92,6 @@ export default function Listings() {
     return out;
   }, [listings, filters, user]);
 
-  const hasRealResults = filtered.length > 0;
   const displayCards = filtered;
   
   // Get top-rated listings for hero showcase
@@ -305,7 +304,7 @@ export default function Listings() {
           </div>
         )}
 
-{isLoading ? (
+        {isLoading ? (
           <div className={styles.loadingState}>Loading the latest stays…</div>
         ) : (
           <div className={styles.cardsGrid}>
@@ -315,7 +314,6 @@ export default function Listings() {
               const rating = deriveRating(listing);
               const badges = deriveBadges(listing);
               const price = listing.price || listing.pricePerNight || listing.priceFrom || 0;
-              const isMock = !listing.id;
 
               const cardContent = (
                 <>

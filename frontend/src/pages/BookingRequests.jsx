@@ -71,8 +71,8 @@ export default function BookingRequests() {
         const dateRange = b.dateRange?.start && b.dateRange?.end
           ? `${b.dateRange.start} → ${b.dateRange.end}`
           : b.dateRange?.from && b.dateRange?.to
-          ? `${b.dateRange.from} → ${b.dateRange.to}`
-          : 'N/A';
+            ? `${b.dateRange.from} → ${b.dateRange.to}`
+            : 'N/A';
         return `Booking #${b.id} | ${b.status.toUpperCase()} | ${dateRange} | $${b.totalPrice || b.total || 0}`;
       });
   }, [info.bookings]);
@@ -173,7 +173,7 @@ export default function BookingRequests() {
           <div className={styles.emptyState}>
             <div className={styles.emptyStateIcon}>📋</div>
             <h3>No Booking Requests</h3>
-            <p>You haven't received any booking requests for this listing yet.</p>
+            <p>You haven&apos;t received any booking requests for this listing yet.</p>
           </div>
         ) : (
           <div className={styles.requestsGrid}>

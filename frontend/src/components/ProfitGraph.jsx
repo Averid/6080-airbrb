@@ -1,8 +1,3 @@
-function daysAgo(date) {
-  const ms = Date.now() - new Date(date).setHours(0,0,0,0);
-  return Math.floor(ms / 86400000);
-}
-
 export default function ProfitGraph({ series }) {
   // series: array of { dayAgo: number (0..30), amount: number }
   const points = Array.from({ length: 31 }, (_, i) => ({ x: 30 - i, y: 0 }));
@@ -38,6 +33,7 @@ export default function ProfitGraph({ series }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function computeDailyProfit(listings = [], bookingsByListing = {}) {
   // For each accepted booking, allocate price per night to each day in range.
   // If booking.total exists, divide equally by nights; otherwise use listing.price.

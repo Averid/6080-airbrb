@@ -89,7 +89,7 @@ export default function Login() {
           </button>
 
           <p className={styles.footer}>
-            Don't have an account? <Link to="/register">Sign up as a guest or host</Link>
+            Don&apos;t have an account? <Link to="/register">Sign up as a guest or host</Link>
           </p>
         </form>
       </section>
