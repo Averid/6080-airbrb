@@ -8,12 +8,20 @@ export default function BookingRequests() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [info, setInfo] = useState({ bookings: [], since: 0, daysBooked: 0, profit: 0 });
+  const [listing, setListing] = useState(null);
 
   async function load() {
     setError('');
     setLoading(true);
     try {
+      // Load listing info to get postedOn date
+      const listingData = await api.getListing(id);
+      const listingInfo = listingData.listing || listingData;
+      setListing(listingInfo);
+
+      // Load bookings
       const { bookings = [] } = await api.getBookingsForListing(id);
+      
       // Compute metrics for accepted bookings
       const accepted = bookings.filter((b) => b.status === 'accepted');
       const daysBooked = accepted.reduce((acc, b) => {
@@ -22,9 +30,21 @@ export default function BookingRequests() {
         const nights = Math.max(0, Math.ceil((end - start) / 86400000));
         return acc + nights;
       }, 0);
+      
       // Calculate total profit from accepted bookings
       const profit = accepted.reduce((acc, b) => acc + Number(b.totalPrice || b.total || 0), 0);
-      setInfo({ bookings, daysBooked, profit, since: 0 });
+      
+      // Calculate days since listing was posted (if published)
+      let daysSincePosted = 0;
+      if (listingInfo.published && listingInfo.postedOn) {
+        const postedDate = new Date(listingInfo.postedOn);
+        const now = new Date();
+        if (!isNaN(postedDate.getTime())) {
+          daysSincePosted = Math.floor((now - postedDate) / 86400000);
+        }
+      }
+      
+      setInfo({ bookings, daysBooked, profit, since: daysSincePosted });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -72,6 +92,23 @@ export default function BookingRequests() {
     return nights;
   };
 
+  // Format time since listing was posted
+  const formatTimeSincePosted = (days) => {
+    if (days === 0) return 'Today';
+    if (days === 1) return '1 day';
+    if (days < 30) return `${days} days`;
+    if (days < 365) {
+      const months = Math.floor(days / 30);
+      return `${months} month${months !== 1 ? 's' : ''}`;
+    }
+    const years = Math.floor(days / 365);
+    const remainingMonths = Math.floor((days % 365) / 30);
+    if (remainingMonths === 0) {
+      return `${years} year${years !== 1 ? 's' : ''}`;
+    }
+    return `${years} year${years !== 1 ? 's' : ''}, ${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+  };
+
   if (loading) {
     return (
       <div className={styles.page}>
@@ -95,6 +132,19 @@ export default function BookingRequests() {
       )}
 
       <div className={styles.statsSection}>
+        <div className={styles.statCard}>
+          <div className={styles.statLabel}>Time Online</div>
+          <div className={styles.statValue}>
+            {listing?.published && listing?.postedOn
+              ? formatTimeSincePosted(info.since)
+              : 'Not published'}
+          </div>
+          <div className={styles.statSubtext}>
+            {listing?.published && listing?.postedOn
+              ? 'Listing has been live'
+              : 'Listing is not published yet'}
+          </div>
+        </div>
         <div className={styles.statCard}>
           <div className={styles.statLabel}>Total Requests</div>
           <div className={styles.statValue}>{info.bookings.length}</div>
