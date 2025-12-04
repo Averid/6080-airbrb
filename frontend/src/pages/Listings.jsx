@@ -16,11 +16,17 @@ export default function Listings() {
     (async () => {
       try {
         setIsLoading(true);
+        setError('');
         const data = await api.getListings();
         const all = data.listings || [];
         setListings(all);
+        // Debug: log if no listings received
+        if (all.length === 0) {
+          console.log('No listings received from backend');
+        }
       } catch (err) {
-        setError(err.message);
+        setError(err.message || 'Failed to load listings');
+        console.error('Error loading listings:', err);
       } finally {
         setIsLoading(false);
       }
@@ -42,7 +48,8 @@ export default function Listings() {
   }
 
   const filtered = useMemo(() => {
-    let out = listings.filter((l) => l.published);
+    // Filter published listings - if published field doesn't exist, show all (backend may not return it)
+    let out = listings.filter((l) => l.published !== false);
     out = out.filter(matchesQuery);
 
     if (filters.minBedrooms || filters.maxBedrooms) {
@@ -67,8 +74,18 @@ export default function Listings() {
       const start = new Date(filters.startDate);
       const end = new Date(filters.endDate);
       out = out.filter((l) => {
-        const ranges = l?.availability || [];
-        return ranges.some((r) => new Date(r.start) <= start && new Date(r.end) >= end);
+        // If availability field doesn't exist or is empty (backend may not return it), show listing
+        const ranges = l?.availability;
+        if (!ranges || !Array.isArray(ranges) || ranges.length === 0) {
+          return true; // Show listing if availability is missing or empty
+        }
+        return ranges.some((r) => {
+          if (!r || !r.start || !r.end) return false;
+          const rangeStart = new Date(r.start);
+          const rangeEnd = new Date(r.end);
+          return !isNaN(rangeStart.getTime()) && !isNaN(rangeEnd.getTime()) &&
+                 rangeStart <= start && rangeEnd >= end;
+        });
       });
     }
 
@@ -131,8 +148,8 @@ export default function Listings() {
   
   // Get top-rated listings for hero showcase
   const topRatedListings = useMemo(() => {
-    // Filter published listings
-    const published = listings.filter((l) => l.published === true);
+    // Filter published listings - if published field doesn't exist, include all
+    const published = listings.filter((l) => l.published !== false);
     if (published.length === 0) return [];
     
     // Calculate rating for each listing
