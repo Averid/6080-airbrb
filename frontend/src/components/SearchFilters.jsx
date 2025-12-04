@@ -17,7 +17,9 @@ export default function SearchFilters({ value = {}, onChange, onSearch }) {
   if (value.minPrice) chips.push({ k: 'minPrice', label: `Min $${value.minPrice}` });
   if (value.maxPrice) chips.push({ k: 'maxPrice', label: `Max $${value.maxPrice}` });
   if (value.startDate && value.endDate) chips.push({ k: 'date', label: `${value.startDate} → ${value.endDate}` });
-  if (value.ratingOrder) chips.push({ k: 'ratingOrder', label: `Rating ${value.ratingOrder}` });
+  if (value.bedroomsOrder) chips.push({ k: 'bedroomsOrder', label: `Beds ${value.bedroomsOrder === 'desc' ? 'max→min' : 'min→max'}` });
+  if (value.priceOrder) chips.push({ k: 'priceOrder', label: `Price ${value.priceOrder === 'desc' ? 'high→low' : 'low→high'}` });
+  if (value.ratingOrder) chips.push({ k: 'ratingOrder', label: `Rating ${value.ratingOrder === 'desc' ? 'high→low' : 'low→high'}` });
 
   return (
     <div className={styles.panel}>
@@ -105,6 +107,34 @@ export default function SearchFilters({ value = {}, onChange, onSearch }) {
             value={value.endDate || ''}
             onChange={(e) => update('endDate', e.target.value)}
           />
+        </label>
+
+        <label className={styles.field}>
+          <span>Bedrooms sort</span>
+          <select
+            className={styles.input}
+            aria-label="Sort by bedrooms"
+            value={value.bedroomsOrder || ''}
+            onChange={(e) => update('bedroomsOrder', e.target.value)}
+          >
+            <option value="">None</option>
+            <option value="desc">Max to min</option>
+            <option value="asc">Min to max</option>
+          </select>
+        </label>
+
+        <label className={styles.field}>
+          <span>Price sort</span>
+          <select
+            className={styles.input}
+            aria-label="Sort by price"
+            value={value.priceOrder || ''}
+            onChange={(e) => update('priceOrder', e.target.value)}
+          >
+            <option value="">None</option>
+            <option value="desc">Highest to lowest</option>
+            <option value="asc">Lowest to highest</option>
+          </select>
         </label>
 
         <label className={styles.field}>

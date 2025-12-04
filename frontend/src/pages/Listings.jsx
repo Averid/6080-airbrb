@@ -31,7 +31,14 @@ export default function Listings() {
     const q = (filters.query || '').trim().toLowerCase();
     if (!q) return true;
     const city = l?.address?.city || l?.metadata?.city || '';
-    return (l.title || '').toLowerCase().includes(q) || (city || '').toLowerCase().includes(q);
+    const title = (l.title || '').toLowerCase();
+    const cityLower = (city || '').toLowerCase();
+    
+    // Case insensitive substring matching of each word in the search field
+    const queryWords = q.split(/\s+/).filter(w => w.length > 0);
+    return queryWords.every(word => 
+      title.includes(word) || cityLower.includes(word)
+    );
   }
 
   const filtered = useMemo(() => {
@@ -65,18 +72,46 @@ export default function Listings() {
       });
     }
 
-    if (filters.ratingOrder) {
-      out = [...out].sort((a, b) => {
-        const ra =
-          (a.reviews || []).reduce((acc, r) => acc + (r.rating || r.score || 0), 0) /
-          ((a.reviews || []).length || 1);
-        const rb =
-          (b.reviews || []).reduce((acc, r) => acc + (r.rating || r.score || 0), 0) /
-          ((b.reviews || []).length || 1);
-        return filters.ratingOrder === 'desc' ? rb - ra : ra - rb;
-      });
-    } else {
+    // Count how many filters are applied (excluding query and sort orders)
+    const filterCount = [
+      filters.minBedrooms,
+      filters.maxBedrooms,
+      filters.minPrice,
+      filters.maxPrice,
+      filters.startDate && filters.endDate,
+    ].filter(Boolean).length;
+
+    // If multiple filters are applied, only sort by alphabetical order
+    if (filterCount > 1) {
       out = [...out].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    } else {
+      // Single filter mode: apply sorting based on selected sort order
+      if (filters.bedroomsOrder) {
+        out = [...out].sort((a, b) => {
+          const na = a?.bedrooms || a?.metadata?.bedrooms || 0;
+          const nb = b?.bedrooms || b?.metadata?.bedrooms || 0;
+          return filters.bedroomsOrder === 'desc' ? nb - na : na - nb;
+        });
+      } else if (filters.priceOrder) {
+        out = [...out].sort((a, b) => {
+          const pa = Number(a?.price || 0);
+          const pb = Number(b?.price || 0);
+          return filters.priceOrder === 'desc' ? pb - pa : pa - pb;
+        });
+      } else if (filters.ratingOrder) {
+        out = [...out].sort((a, b) => {
+          const ra =
+            (a.reviews || []).reduce((acc, r) => acc + (r.rating || r.score || 0), 0) /
+            ((a.reviews || []).length || 1);
+          const rb =
+            (b.reviews || []).reduce((acc, r) => acc + (r.rating || r.score || 0), 0) /
+            ((b.reviews || []).length || 1);
+          return filters.ratingOrder === 'desc' ? rb - ra : ra - rb;
+        });
+      } else {
+        // Default: alphabetical order
+        out = [...out].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+      }
     }
 
     if (user) {
