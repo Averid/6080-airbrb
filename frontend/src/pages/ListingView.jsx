@@ -30,6 +30,7 @@ export default function ListingView() {
   const [review, setReview] = useState({ score: 5, comment: '' });
   const [bookingOptions, setBookingOptions] = useState([]);
   const [selectedBooking, setSelectedBooking] = useState('');
+  const [userBookings, setUserBookings] = useState([]);
 
   // Get search date range from URL params (if user came from search with date filter)
   const searchStartDate = searchParams.get('startDate');
@@ -44,14 +45,20 @@ export default function ListingView() {
         if (user) {
           try {
             const bookingData = await api.getBookingsForListing(id);
-            const mine = (bookingData.bookings || []).filter(
-              (b) => b.owner === user.email && b.status === 'accepted',
+            const allMine = (bookingData.bookings || []).filter(
+              (b) => b.owner === user.email,
             );
-            setBookingOptions(mine);
+            // All bookings for displaying status
+            setUserBookings(allMine);
+            // Only accepted bookings for review options
+            const accepted = allMine.filter((b) => b.status === 'accepted');
+            setBookingOptions(accepted);
           } catch {
+            setUserBookings([]);
             setBookingOptions([]);
           }
         } else {
+          setUserBookings([]);
           setBookingOptions([]);
         }
       } catch (err) {
@@ -126,12 +133,14 @@ export default function ListingView() {
       if (end <= start) {
         throw new Error('End date must be after start date.');
       }
-      const nights = Math.round((end - start) / 86400000);
+      const nights = Math.ceil((end - start) / 86400000);
       if (nights <= 0) {
         throw new Error('Booking must be at least one night.');
       }
-      if (!matchingRange) {
-        throw new Error('Selected dates are not available for this listing.');
+      // Allow bookings even if not in availability range (overlapping bookings are allowed)
+      // Only check if listing is published
+      if (!listing.published) {
+        throw new Error('This listing is not published yet.');
       }
       const totalPrice = nights * Number(listing.price || 0);
       await api.createBooking(id, {
@@ -149,6 +158,20 @@ export default function ListingView() {
       setEndDate('');
       setStartTouched(false);
       setEndTouched(false);
+      // Refresh bookings to show new booking status
+      if (user) {
+        try {
+          const bookingData = await api.getBookingsForListing(id);
+          const allMine = (bookingData.bookings || []).filter(
+            (b) => b.owner === user.email,
+          );
+          setUserBookings(allMine);
+          const accepted = allMine.filter((b) => b.status === 'accepted');
+          setBookingOptions(accepted);
+        } catch {
+          // Ignore errors when refreshing
+        }
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -168,10 +191,12 @@ export default function ListingView() {
       setListing(data.listing || data);
       if (user) {
         const bookingData = await api.getBookingsForListing(id);
-        const mine = (bookingData.bookings || []).filter(
-          (b) => b.owner === user.email && b.status === 'accepted',
+        const allMine = (bookingData.bookings || []).filter(
+          (b) => b.owner === user.email,
         );
-        setBookingOptions(mine);
+        setUserBookings(allMine);
+        const accepted = allMine.filter((b) => b.status === 'accepted');
+        setBookingOptions(accepted);
       }
     } catch (err) {
       setError(err.message);
@@ -244,7 +269,14 @@ export default function ListingView() {
       
       <div className={styles.headerSection}>
         <h1 className={styles.title}>{listing.title}</h1>
-        <div className={styles.address}>{listing.addressString || listing.address?.street}</div>
+        <div className={styles.address}>
+          {listing.addressString || 
+           (listing.address && typeof listing.address === 'string' ? listing.address :
+            listing.address ? 
+              [listing.address.street, listing.address.city, listing.address.state, listing.address.country]
+                .filter(Boolean).join(', ') || 'Address not specified' :
+            'Address not specified')}
+        </div>
         
         <div className={styles.infoGrid}>
           <div className={styles.infoItem}>
@@ -314,6 +346,37 @@ export default function ListingView() {
           ))}
         </div>
       )}
+
+      {user && userBookings.length > 0 && (
+        <div className={styles.bookingSection}>
+          <h3>Your bookings</h3>
+          <div className={styles.userBookingsList}>
+            {userBookings.map((booking) => {
+              const startDate = booking.dateRange?.start || booking.dateRange?.from;
+              const endDate = booking.dateRange?.end || booking.dateRange?.to;
+              const start = new Date(startDate);
+              const end = new Date(endDate);
+              const nights = Math.max(0, Math.ceil((end - start) / 86400000));
+              const totalPrice = booking.totalPrice || booking.total || 0;
+              
+              return (
+                <div key={booking.id} className={styles.userBookingItem}>
+                  <div className={styles.userBookingInfo}>
+                    <span className={styles.userBookingDates}>
+                      {startDate} → {endDate} ({nights} {nights === 1 ? 'night' : 'nights'})
+                    </span>
+                    <span className={styles.userBookingPrice}>${totalPrice}</span>
+                  </div>
+                  <span className={`${styles.userBookingStatus} ${styles[`status${booking.status}`]}`}>
+                    {booking.status}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {user && (
         <div className={styles.bookingSection}>
           <h3>Make a booking</h3>
@@ -335,10 +398,8 @@ export default function ListingView() {
               value={startDate}
               onChange={(e) => { setStartDate(e.target.value); setStartTouched(true); }}
               onBlur={() => setStartTouched(true)}
-              min={availabilityRanges.length > 0 ? dateLimits.min : undefined}
-              max={availabilityRanges.length > 0 ? dateLimits.max : undefined}
-              disabled={availabilityRanges.length === 0}
-              className={`${styles.dateInput} ${startTouched && startDate ? (startInRange ? styles.valid : styles.invalid) : ''}`}
+              min={new Date().toISOString().split('T')[0]}
+              className={`${styles.dateInput} ${startTouched && startDate && endDate && endDate > startDate ? styles.valid : ''}`}
             />
             <input
               type="date"
@@ -346,20 +407,22 @@ export default function ListingView() {
               value={endDate}
               onChange={(e) => { setEndDate(e.target.value); setEndTouched(true); }}
               onBlur={() => setEndTouched(true)}
-              min={startDate || (availabilityRanges.length > 0 ? dateLimits.min : undefined)}
-              max={availabilityRanges.length > 0 ? dateLimits.max : undefined}
-              disabled={availabilityRanges.length === 0}
-              className={`${styles.dateInput} ${endTouched && endDate ? (endInRange && rangeValid ? styles.valid : styles.invalid) : ''}`}
+              min={startDate || new Date().toISOString().split('T')[0]}
+              className={`${styles.dateInput} ${endTouched && startDate && endDate && endDate > startDate ? styles.valid : ''}`}
             />
           </div>
-          <div className={`${styles.dateValidationMessage} ${startDate && endDate ? (rangeValid ? styles.success : styles.error) : styles.info}`}>
+          <div className={`${styles.dateValidationMessage} ${startDate && endDate ? (endDate > startDate ? styles.success : styles.error) : styles.info}`}>
             {startDate && endDate
-              ? rangeValid
-                ? `✅ Selected stay: ${startDate} → ${endDate} (${matchingRange?.label} availability)`
-                : '⚠️ Selected dates are outside available ranges.'
-              : 'Select start and end dates within any available range above.'}
+              ? endDate > startDate
+                ? `✅ Selected stay: ${startDate} → ${endDate} (${Math.ceil((new Date(endDate) - new Date(startDate)) / 86400000)} ${Math.ceil((new Date(endDate) - new Date(startDate)) / 86400000) === 1 ? 'night' : 'nights'})`
+                : '⚠️ End date must be after start date.'
+              : 'Select start and end dates for your booking.'}
           </div>
-          <button className={styles.bookingButton} onClick={makeBooking} disabled={!rangeValid}>
+          <button 
+            className={styles.bookingButton} 
+            onClick={makeBooking} 
+            disabled={!startDate || !endDate || endDate <= startDate}
+          >
             Confirm booking
           </button>
         </div>
