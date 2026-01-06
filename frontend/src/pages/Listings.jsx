@@ -71,8 +71,27 @@ export default function Listings() {
     }
 
     if (filters.startDate && filters.endDate) {
-      const start = new Date(filters.startDate);
-      const end = new Date(filters.endDate);
+      // Helper function to normalize dates to YYYY-MM-DD format for comparison
+      const normalizeDate = (dateInput) => {
+        if (!dateInput) return null;
+        const date = typeof dateInput === 'string' 
+          ? new Date(dateInput + 'T00:00:00') // Add time to avoid timezone issues
+          : new Date(dateInput);
+        if (isNaN(date.getTime())) return null;
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+
+      const startDateStr = normalizeDate(filters.startDate);
+      const endDateStr = normalizeDate(filters.endDate);
+      
+      if (!startDateStr || !endDateStr) {
+        // Invalid dates, skip filtering
+        return out;
+      }
+
       out = out.filter((l) => {
         // If availability field doesn't exist or is empty (backend may not return it), show listing
         const ranges = l?.availability;
@@ -81,10 +100,11 @@ export default function Listings() {
         }
         return ranges.some((r) => {
           if (!r || !r.start || !r.end) return false;
-          const rangeStart = new Date(r.start);
-          const rangeEnd = new Date(r.end);
-          return !isNaN(rangeStart.getTime()) && !isNaN(rangeEnd.getTime()) &&
-                 rangeStart <= start && rangeEnd >= end;
+          const rangeStartStr = normalizeDate(r.start);
+          const rangeEndStr = normalizeDate(r.end);
+          if (!rangeStartStr || !rangeEndStr) return false;
+          // Check if the selected date range is completely within the availability range
+          return rangeStartStr <= startDateStr && rangeEndStr >= endDateStr;
         });
       });
     }
